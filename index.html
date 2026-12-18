@@ -656,8 +656,8 @@ const segment=360/6;
 const target=360-index*segment-segment/2;  
   
 wheelRotation+=1800+target;  
-document.getElementById("spinWheel").style.transform=  
-`rotate(${wheelRotation}deg)`;  
+document.getElementById("spinWheel").style.transform =
+  `rotate(${wheelRotation}deg)`; 
   
 await new Promise(resolve=>setTimeout(resolve,5100));  
   
