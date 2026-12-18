@@ -937,13 +937,13 @@ function showRegister() {
 const SUPABASE_URL = "https://axtiufqgusmlbuzdvvce.supabase.co";
 const SUPABASE_KEY = "sb_publishable_d0R-DFXO0eS9VsdlFX4LTw_Ok3TwHyk";
 
-let supabase = null;
+let duvClient = null;
 
 alert("DUV SUPABASE SCRIPT STARTED");
 alert("Supabase loaded: " + !!window.supabase);
 
 if (window.supabase && window.supabase.createClient) {
-  supabase = window.supabase.createClient(
+  duvClient = window.supabase.createClient(
     SUPABASE_URL,
     SUPABASE_KEY
   );
@@ -974,13 +974,13 @@ function enterDashboard() {
 }
 
 async function loginWithCredentials(username, password) {
-  if (!supabase) {
+  if (!duvClient)
     throw new Error("Supabase library unavailable. Refresh the page.");
   }
 
   const email = username.toLowerCase() + "@duv.invalid";
 
-  const { error } = await supabase.auth.signInWithPassword({
+  const { error } = await duvClient.auth.signInWithPassword({
     email,
     password
   });
