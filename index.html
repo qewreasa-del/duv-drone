@@ -1,1 +1,602 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a8d4e9">
+<title>DUV | Drone Utility Ventures</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+ font-family:Arial,sans-serif;
+ background:#a8d0e5;
+ color:#10283b;
+ padding-bottom:20px;
+}
+
+header{
+ background:#102b43;
+ color:white;
+ padding:14px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:12px;
+ border-bottom:3px solid #1687c8;
+}
+
+.brand{
+ font-size:29px;
+ font-weight:900;
+ color:#37c4ff;
+}
+.brand small{
+ display:block;
+ font-size:10px;
+ color:white;
+ letter-spacing:1px;
+}
+
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav button{
+ background:transparent;
+ color:white;
+ border:0;
+ padding:10px;
+ font-weight:bold;
+ border-radius:9px;
+ cursor:pointer;
+}
+nav button.active,nav button:hover{
+ background:#1688ca;
+}
+
+.hero{
+ min-height:290px;
+ padding:30px 22px;
+ display:grid;
+ grid-template-columns:1.2fr 1fr;
+ align-items:center;
+ gap:20px;
+ background:
+ linear-gradient(90deg,#062b48dd,#0877b599),
+ url('https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=1400') center/cover;
+ color:white;
+ border-bottom:3px solid #1687c8;
+}
+.hero h1{font-size:clamp(40px,7vw,75px)}
+.hero h2{color:#65d5ff;margin:8px 0;font-size:23px}
+.hero p{line-height:1.7}
+.hero-list{line-height:2.5;font-weight:bold}
+.hero-list span{color:#00ffb3}
+
+.container{
+ padding:15px;
+ max-width:1200px;
+ margin:auto;
+}
+
+.section-title{
+ font-size:24px;
+ margin:22px 0;
+ color:#123c59;
+}
+
+/* PACKAGE DESIGN */
+.packages{
+ display:grid;
+ grid-template-columns:1fr;
+ gap:16px;
+}
+
+.package{
+ display:grid;
+ grid-template-columns:230px 1fr;
+ grid-template-rows:auto 1fr auto;
+ gap:12px 18px;
+ align-items:center;
+ padding:17px;
+ background:linear-gradient(135deg,#b8dced,#a3cde2);
+ border:1px solid #8bb9d1;
+ border-radius:20px;
+ box-shadow:0 7px 18px #315c7722;
+ overflow:hidden;
+}
+
+.package h3{
+ grid-column:1/-1;
+ text-align:center;
+ color:#102b43;
+ font-size:23px;
+ padding:2px;
+}
+
+.level{
+ display:none;
+}
+
+.drone-image{
+ grid-column:1;
+ grid-row:2;
+ height:190px;
+ width:100%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ overflow:hidden;
+ background:transparent;
+ border-radius:12px;
+}
+
+.drone-image img{
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ display:block;
+}
+
+.info{
+ grid-column:2;
+ grid-row:2;
+ background:#589bd2;
+ color:white;
+ border:1px solid #4284bc;
+ border-radius:20px;
+ padding:17px;
+ font-size:17px;
+ line-height:2.2;
+ box-shadow:0 4px 12px #225b8b22;
+}
+
+.info div{
+ display:flex;
+ justify-content:space-between;
+ gap:8px;
+}
+
+.info b{
+ color:#102b43;
+ text-align:right;
+ white-space:nowrap;
+}
+
+.invest{
+ grid-column:2;
+ grid-row:3;
+ display:block;
+ width:100%;
+ padding:15px;
+ border:0;
+ border-radius:30px;
+ background:#102b43;
+ color:white;
+ font-size:17px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.invest:hover{background:#087cbd}
+
+.features{
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ background:#d0e8f4;
+ border:1px solid #8bb9d1;
+ border-radius:15px;
+ margin-top:22px;
+ padding:18px 5px;
+ text-align:center;
+ gap:5px;
+}
+.feature{font-size:12px;line-height:1.6}
+.feature strong{
+ display:block;
+ color:#087cbd;
+ font-size:22px;
+}
+
+.activity{
+ margin-top:20px;
+ padding:18px;
+ border:1px solid #8bb9d1;
+ border-radius:15px;
+ background:#d0e8f4;
+ text-align:center;
+ color:#173b55;
+ line-height:1.8;
+}
+
+.page{display:none}
+.page.active{display:block}
+
+.panel{
+ background:#d0e8f4;
+ padding:22px;
+ border:1px solid #8bb9d1;
+ border-radius:15px;
+ margin:20px 0;
+}
+.panel h2{color:#087cbd;margin-bottom:15px}
+
+input,select{
+ display:block;
+ width:100%;
+ padding:13px;
+ margin:12px 0;
+ border-radius:8px;
+ border:1px solid #168aff;
+ background:white;
+ color:#102b43;
+}
+
+.action{
+ background:#102b43;
+ color:white;
+ border:0;
+ padding:13px;
+ border-radius:9px;
+ width:100%;
+ font-weight:bold;
+ cursor:pointer;
+}
+
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#000b;
+ z-index:10;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+}
+.modal.show{display:flex}
+
+.modal-box{
+ background:#d0e8f4;
+ color:#102b43;
+ border:1px solid #1687c8;
+ border-radius:15px;
+ padding:22px;
+ width:100%;
+ max-width:400px;
+}
+.modal-box h2{margin-bottom:15px;color:#087cbd}
+.close{
+ float:right;
+ background:none;
+ border:0;
+ color:#102b43;
+ font-size:25px;
+ cursor:pointer;
+}
+
+footer{
+ text-align:center;
+ padding:25px;
+ color:#173b55;
+ font-size:12px;
+}
+
+@media(max-width:650px){
+ header{justify-content:center}
+ nav{justify-content:center}
+ nav button{font-size:11px;padding:9px 7px}
+
+ .hero{
+  grid-template-columns:1fr;
+  min-height:280px;
+ }
+ .hero-list{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  font-size:13px;
+ }
+
+ .package{
+  grid-template-columns:34% 1fr;
+  gap:9px;
+  padding:11px;
+  border-radius:18px;
+ }
+
+ .package h3{
+  font-size:19px;
+  padding:5px;
+ }
+
+ .drone-image{height:160px}
+
+ .info{
+  padding:12px 9px;
+  font-size:13px;
+  line-height:2.3;
+  border-radius:16px;
+ }
+
+ .info div{
+  gap:4px;
+  align-items:flex-start;
+ }
+
+ .info b{font-size:12px}
+
+ .invest{
+  font-size:14px;
+  padding:14px 5px;
+ }
+
+ .features{
+  grid-template-columns:repeat(3,1fr);
+  row-gap:15px;
+ }
+}
+
+@media(max-width:370px){
+ .package{grid-template-columns:31% 1fr}
+ .drone-image{height:140px}
+ .info{font-size:11px;padding:9px 6px}
+ .info b{font-size:10px}
+ .package h3{font-size:16px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">
+  DUV
+  <small>DRONE UTILITY VENTURES</small>
+ </div>
+
+ <nav>
+  <button class="active" onclick="showPage('home',this)">⌂ Home</button>
+  <button onclick="showPage('packagesPage',this)">▣ Packages</button>
+  <button onclick="showPage('account',this)">♙ My Account</button>
+  <button onclick="showPage('activityPage',this)">▥ Activity</button>
+  <button onclick="showPage('support',this)">☏ Support</button>
+ </nav>
+</header>
+
+<main>
+
+<section class="page active" id="home">
+
+ <div class="hero">
+  <div>
+   <h1>DUV</h1>
+   <h2>Drone Utility Ventures</h2>
+   <h2>Advanced Drone Technology</h2>
+   <p>Explore our drone package information and discover our available computing and aerial technology offerings.</p>
+  </div>
+
+  <div class="hero-list">
+   <div><span>✓</span> Account Services</div>
+   <div><span>✓</span> Package Information</div>
+   <div><span>✓</span> 50-Day Duration</div>
+   <div><span>✓</span> Customer Support</div>
+  </div>
+ </div>
+
+ <div class="container">
+  <h2 class="section-title">🚁 Available AI Drone Packages</h2>
+  <div class="packages" id="packages"></div>
+
+  <div class="features">
+   <div class="feature"><strong>🛡</strong>Account Services</div>
+   <div class="feature"><strong>⚡</strong>Package Access</div>
+   <div class="feature"><strong>☏</strong>Customer Support</div>
+   <div class="feature"><strong>◎</strong>Technology</div>
+   <div class="feature"><strong>↗</strong>50-Day Packages</div>
+  </div>
+
+  <div class="activity">
+   <strong>● DUV PLATFORM</strong>
+   <p style="margin-top:9px">Explore drone packages and account services.</p>
+   <p style="font-size:11px;margin-top:7px">
+    Verified member activity will appear here after database connection.
+   </p>
+  </div>
+ </div>
+</section>
+
+<section class="page container" id="packagesPage">
+ <h2 class="section-title">All Drone Packages</h2>
+ <div class="packages" id="packages2"></div>
+</section>
+
+<section class="page container" id="account">
+ <h2 class="section-title">My Account</h2>
+
+ <div class="panel">
+  <h2>Account Balance</h2>
+  <h1>0 UGX</h1>
+  <p style="margin-top:10px">Balance will display after account connection.</p>
+ </div>
+
+ <div class="panel">
+  <h2>Account Services</h2>
+  <button class="action" onclick="openModal('deposit')">Add Funds</button>
+  <br><br>
+  <button class="action" onclick="openModal('withdraw')">Withdraw</button>
+ </div>
+</section>
+
+<section class="page container" id="activityPage">
+ <h2 class="section-title">Account Activity</h2>
+ <div class="panel">
+  <p>Transaction history will appear here after the secure database is connected.</p>
+ </div>
+</section>
+
+<section class="page container" id="support">
+ <h2 class="section-title">Customer Support</h2>
+ <div class="panel">
+  <h2>DUV Support</h2>
+  <p>Contact details will be added when your official support channel is ready.</p>
+ </div>
+</section>
+
+</main>
+
+<div class="modal" id="investModal">
+ <div class="modal-box">
+  <button class="close" onclick="closeModal()">×</button>
+  <h2 id="modalTitle">Drone Package</h2>
+  <p id="modalDetails"></p>
+  <p style="margin-top:15px;font-size:12px;color:#34566c">
+   These figures are displayed projections, not guaranteed returns.
+   Package selection is a demonstration; no payment is processed.
+  </p>
+  <button class="action" style="margin-top:15px" onclick="closeModal()">Close</button>
+ </div>
+</div>
+
+<div class="modal" id="deposit">
+ <div class="modal-box">
+  <button class="close" onclick="closeModal()">×</button>
+  <h2>Add Funds</h2>
+  <input type="number" min="1" placeholder="Amount in UGX">
+  <p style="font-size:12px">Payment processing must be connected before deposits can be made.</p>
+  <button class="action" onclick="closeModal()">Close</button>
+ </div>
+</div>
+
+<div class="modal" id="withdraw">
+ <div class="modal-box">
+  <button class="close" onclick="closeModal()">×</button>
+  <h2>Withdraw Funds</h2>
+  <input type="number" min="1" placeholder="Amount in UGX">
+  <input type="tel" placeholder="Mobile Money Number">
+  <p style="font-size:12px">Withdrawal processing must be connected before requests can be submitted.</p>
+  <button class="action" onclick="closeModal()">Close</button>
+ </div>
+</div>
+
+<footer>
+ <h2>DUV</h2>
+ Drone Utility Ventures<br>
+ © 2026 DUV. All rights reserved.
+ <p style="margin-top:10px">Displayed earnings are projections, not guaranteed returns.</p>
+</footer>
+
+<script>
+const droneImages = [
+ "https://images.unsplash.com/photo-1521405924368-64c5b84bec60?w=700&auto=format&fit=crop&q=85",
+ "https://images.unsplash.com/photo-1495811853829-7f743aca3770?w=700&auto=format&fit=crop&q=85",
+ "https://images.unsplash.com/photo-1603903918943-67df1fd0f616?w=700&auto=format&fit=crop&q=85",
+ "https://images.unsplash.com/photo-1579183542087-6b2e861ed6be?w=700&auto=format&fit=crop&q=85",
+ "https://images.unsplash.com/photo-1487219116710-23ffcb172b2b?w=700&auto=format&fit=crop&q=85",
+ "https://images.unsplash.com/photo-1482050340796-deca383195b0?w=700&auto=format&fit=crop&q=85",
+ "https://images.unsplash.com/photo-1538787371639-6bd01dfe29b4?w=700&auto=format&fit=crop&q=85",
+ "https://images.unsplash.com/photo-1517430939066-41484532ce67?w=700&auto=format&fit=crop&q=85",
+ "https://images.unsplash.com/photo-1571272203931-4fe40875e043?w=700&auto=format&fit=crop&q=85",
+ "https://images.unsplash.com/photo-1631052941807-33b175775535?w=700&auto=format&fit=crop&q=85"
+];
+
+const packages = [
+ {name:"Scout AI Drone",price:10000,daily:6500},
+ {name:"Mini AI Drone",price:20000,daily:10000},
+ {name:"Smart AI Drone",price:30000,daily:15000},
+ {name:"Survey AI Drone",price:50000,daily:25000},
+ {name:"Advanced AI Drone",price:100000,daily:50000},
+ {name:"Professional AI Drone",price:200000,daily:100000},
+ {name:"Industrial AI Drone",price:300000,daily:150000},
+ {name:"Premium AI Drone",price:500000,daily:200000},
+ {name:"Enterprise AI Drone",price:1000000,daily:300000},
+ {name:"Ultimate AI Drone",price:2000000,daily:500000}
+].map((p,i)=>({
+ ...p,
+ days:50,
+ total:p.daily*50,
+ image:droneImages[i]
+}));
+
+function money(n){
+ return Number(n).toLocaleString("en-UG")+" UGX";
+}
+
+function makeCards(){
+ return packages.map((p,i)=>`
+  <article class="package">
+
+   <h3>${i+1}. ${p.name}</h3>
+
+   <div class="drone-image">
+    <img
+     src="${p.image}"
+     alt="Real drone photograph for ${p.name}"
+     loading="${i<2?'eager':'lazy'}"
+     onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=700'">
+   </div>
+
+   <div class="info">
+    <div>Investment: <b>${money(p.price)}</b></div>
+    <div>Daily Return: <b>${money(p.daily)}</b></div>
+    <div>Total Return: <b>${money(p.total)}</b></div>
+    <div>Duration: <b>50 Days</b></div>
+   </div>
+
+   <button class="invest" onclick="viewPackage(${i})">
+    Invest Now
+   </button>
+
+  </article>
+ `).join("");
+}
+
+function renderPackages(){
+ const cards=makeCards();
+ document.getElementById("packages").innerHTML=cards;
+ document.getElementById("packages2").innerHTML=cards;
+}
+
+function viewPackage(i){
+ const p=packages[i];
+
+ document.getElementById("modalTitle").textContent=p.name;
+
+ document.getElementById("modalDetails").innerHTML=
+  "Investment: "+money(p.price)+
+  "<br>Daily projected earnings: "+money(p.daily)+
+  "<br>50-day projected earnings: "+money(p.total)+
+  "<br>Duration: 50 days";
+
+ document.getElementById("investModal").classList.add("show");
+}
+
+function showPage(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+
+ if(button)button.classList.add("active");
+
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function openModal(id){
+ document.getElementById(id).classList.add("show");
+}
+
+function closeModal(){
+ document.querySelectorAll(".modal").forEach(m=>m.classList.remove("show"));
+}
+
+document.querySelectorAll(".modal").forEach(modal=>{
+ modal.addEventListener("click",function(e){
+  if(e.target===modal)closeModal();
+ });
+});
+
+renderPackages();
+</script>
+
+</body>
+</html>
+
