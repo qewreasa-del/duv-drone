@@ -323,18 +323,67 @@ footer{
 </footer>
 
 <script>
-const droneImages = [
- "https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=700",
- "https://images.unsplash.com/photo-1508615070457-7baeba4003ab?w=700",
- "https://images.unsplash.com/photo-1527977966376-1c8408f9f108?w=700",
- "https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=700&sat=-20",
- "https://images.unsplash.com/photo-1508615070457-7baeba4003ab?w=700&sat=-20",
- "https://images.unsplash.com/photo-1527977966376-1c8408f9f108?w=700&sat=-20",
- "https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=700&h=500&fit=crop",
- "https://images.unsplash.com/photo-1508615070457-7baeba4003ab?w=700&h=500&fit=crop",
- "https://images.unsplash.com/photo-1527977966376-1c8408f9f108?w=700&h=500&fit=crop",
- "https://images.unsplash.com/photo-1473968512647-3e447244af8f?w=700&h=500&fit=crop"
-];
+function droneSVG(i){
+ const colors = [
+  "#00c8ff","#00e5ff","#35a7ff","#00ffcc","#55bbff",
+  "#00d4ff","#80eaff","#00aaff","#4dffdf","#ffffff"
+ ];
+
+ const color = colors[i];
+
+ const designs = [
+  "M100 100 L45 55 M100 100 L155 55 M100 100 L45 145 M100 100 L155 145",
+  "M100 100 L35 80 M100 100 L165 80 M100 100 L35 120 M100 100 L165 120",
+  "M100 100 L50 45 M100 100 L150 45 M100 100 L50 155 M100 100 L150 155",
+  "M100 100 L30 65 M100 100 L170 65 M100 100 L30 135 M100 100 L170 135",
+  "M100 100 L40 50 M100 100 L160 50 M100 100 L40 150 M100 100 L160 150",
+  "M100 100 L25 90 M100 100 L175 90 M100 100 L25 110 M100 100 L175 110",
+  "M100 100 L45 40 M100 100 L155 40 M100 100 L45 160 M100 100 L155 160",
+  "M100 100 L30 55 M100 100 L170 55 M100 100 L30 145 M100 100 L170 145",
+  "M100 100 L40 70 M100 100 L160 70 M100 100 L40 130 M100 100 L160 130",
+  "M100 100 L20 75 M100 100 L180 75 M100 100 L20 125 M100 100 L180 125"
+ ];
+
+ const svg = `
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <defs>
+   <radialGradient id="bg">
+    <stop stop-color="#075ca8"/>
+    <stop offset="1" stop-color="#00112e"/>
+   </radialGradient>
+   <filter id="glow">
+    <feGaussianBlur stdDeviation="3" result="blur"/>
+    <feMerge>
+     <feMergeNode in="blur"/>
+     <feMergeNode in="SourceGraphic"/>
+    </feMerge>
+   </filter>
+  </defs>
+  <rect width="200" height="200" rx="15" fill="url(#bg)"/>
+  <circle cx="100" cy="100" r="75" fill="none"
+    stroke="${color}" opacity=".18" stroke-width="1"/>
+  <circle cx="100" cy="100" r="55" fill="none"
+    stroke="${color}" opacity=".25" stroke-dasharray="5 7"/>
+  <g stroke="${color}" stroke-width="${i%2?7:5}"
+     stroke-linecap="round" fill="none" filter="url(#glow)">
+    ${designs[i]}
+  </g>
+  <g fill="${color}" filter="url(#glow)">
+   <circle cx="45" cy="${i%2?80:55}" r="9"/>
+   <circle cx="155" cy="${i%2?80:55}" r="9"/>
+   <circle cx="45" cy="${i%2?120:145}" r="9"/>
+   <circle cx="155" cy="${i%2?120:145}" r="9"/>
+   <path d="M100 75 L125 100 L100 125 L75 100 Z"/>
+  </g>
+  <circle cx="100" cy="100" r="9" fill="#fff"/>
+  <text x="100" y="185" text-anchor="middle"
+   fill="#ffffff" font-size="9" font-family="Arial">
+   DUV AI DRONE ${i+1}
+  </text>
+ </svg>`;
+
+ return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+}
 
 const packages = [
  {name:"Scout AI Drone",price:10000,daily:6500},
