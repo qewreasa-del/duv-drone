@@ -924,72 +924,67 @@ function showRegister() {
   
 }  
     
-renderPackages();
-alert("FIRST SCRIPT ENDED");
-    console.log("TEST: SECOND SCRIPT REACHED");
-</script>
 
-<script>
+renderPackages();
+
 const SUPABASE_URL = "https://axtiufqgusmlbuzdvvce.supabase.co";
-const SUPABASE_KEY = "sb_publishable_d0R-DFXO0eS9VsdlFX4LTw_Ok3TwHyk";  
-  
-let supabase = null;  
-  alert("SECOND SCRIPT TOP REACHED");
-  alert("SECOND SCRIPT STARTED");
-  alert("Supabase loaded: " + !!window.supabase);
-  
-if (window.supabase && window.supabase.createClient) {  
-  supabase = window.supabase.createClient(  
-    SUPABASE_URL,  
-    SUPABASE_KEY  
-  );  
-}  
-  
-function authMessage(message, error = false) {  
-  const el = document.getElementById("authMessage");  
-  if (!el) return;  
-  el.textContent = message;  
-  el.style.color = error ? "#c62828" : "#176b35";  
-}  
-  
-window.showLogin = function() {  
-  document.getElementById("loginForm").style.display = "block";  
-  document.getElementById("registerForm").style.display = "none";  
-  authMessage("");  
-};  
-  
-window.showRegister = function() {  
-  document.getElementById("loginForm").style.display = "none";  
-  document.getElementById("registerForm").style.display = "block";  
-  authMessage("");  
-};  
-  
-function enterDashboard() {  
-  document.getElementById("authContainer").style.display = "none";  
-  document.getElementById("duvDashboard").style.display = "block";  
-}  
-  
-async function loginWithCredentials(username, password) {  
-  if (!supabase) {  
-    throw new Error("Supabase library unavailable. Refresh the page.");  
-  }  
-  
-  const email = username.toLowerCase() + "@duv.invalid";  
-  
-  const { error } = await supabase.auth.signInWithPassword({  
-    email,  
-    password  
-  });  
-  
-  if (error) throw error;  
-  
-  enterDashboard();  
-  showToast("Welcome to DUV!");  
-}  
-  
+const SUPABASE_KEY = "sb_publishable_d0R-DFXO0eS9VsdlFX4LTw_Ok3TwHyk";
+
+let supabase = null;
+
+alert("DUV SUPABASE SCRIPT STARTED");
+alert("Supabase loaded: " + !!window.supabase);
+
+if (window.supabase && window.supabase.createClient) {
+  supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+}
+
+function authMessage(message, error = false) {
+  const el = document.getElementById("authMessage");
+  if (!el) return;
+  el.textContent = message;
+  el.style.color = error ? "#c62828" : "#176b35";
+}
+
+window.showLogin = function() {
+  document.getElementById("loginForm").style.display = "block";
+  document.getElementById("registerForm").style.display = "none";
+  authMessage("");
+};
+
+window.showRegister = function() {
+  document.getElementById("loginForm").style.display = "none";
+  document.getElementById("registerForm").style.display = "block";
+  authMessage("");
+};
+
+function enterDashboard() {
+  document.getElementById("authContainer").style.display = "none";
+  document.getElementById("duvDashboard").style.display = "block";
+}
+
+async function loginWithCredentials(username, password) {
+  if (!supabase) {
+    throw new Error("Supabase library unavailable. Refresh the page.");
+  }
+
+  const email = username.toLowerCase() + "@duv.invalid";
+
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if (error) throw error;
+
+  enterDashboard();
+  showToast("Welcome to DUV!");
+}
 
 window.duvRegister = async function() {
-  alert("DUV registration function is running");
   const username = document.getElementById("regUsername").value.trim().toLowerCase();
   const phone = document.getElementById("regPhone").value.trim();
   const password = document.getElementById("regPassword").value;
@@ -1044,69 +1039,67 @@ window.duvRegister = async function() {
   }
 };
 
-  
-window.duvLogin = async function() {  
-  const username = document.getElementById("loginUsername").value.trim();  
-  const password = document.getElementById("loginPassword").value;  
-  
-  if (!username || !password) {  
-    authMessage("Enter username and password.", true);  
-    return;  
-  }  
-  
-  authMessage("Logging in...");  
-  
-  try {  
-    await loginWithCredentials(username, password);  
-  } catch (error) {  
-    authMessage("Login error: " + error.message, true);  
-  }  
-};  
-  
-window.duvLogout = async function() {  
-  if (!supabase) {  
-    authMessage("Supabase did not load.", true);  
-    return;  
-  }  
-  
-  const { error } = await supabase.auth.signOut();  
-  
-  if (error) {  
-    showToast("Could not log out.");  
-    return;  
-  }  
-  
-  document.getElementById("duvDashboard").style.display = "none";  
-  document.getElementById("authContainer").style.display = "block";  
-  showLogin();  
-};  
-  
-async function checkDuvSession() {  
-  if (!supabase) {  
-    authMessage("Supabase library did not load. Refresh and try again.", true);  
-    return;  
-  }  
-  
-  const { data, error } = await supabase.auth.getSession();  
-  
-  if (error) {  
-    authMessage("Could not check your login session.", true);  
-    return;  
-  }  
-  
-  if (data.session) {  
-    enterDashboard();  
-  } else {  
-    document.getElementById("duvDashboard").style.display = "none";  
-    document.getElementById("authContainer").style.display = "block";  
-  }  
-}  
+window.duvLogin = async function() {
+  const username = document.getElementById("loginUsername").value.trim();
+  const password = document.getElementById("loginPassword").value;
 
-  checkDuvSession();
+  if (!username || !password) {
+    authMessage("Enter username and password.", true);
+    return;
+  }
+
+  authMessage("Logging in...");
+
+  try {
+    await loginWithCredentials(username, password);
+  } catch (error) {
+    authMessage("Login error: " + error.message, true);
+  }
+};
+
+window.duvLogout = async function() {
+  if (!supabase) {
+    authMessage("Supabase did not load.", true);
+    return;
+  }
+
+  const { error } = await supabase.auth.signOut();
+
+  if (error) {
+    showToast("Could not log out.");
+    return;
+  }
+
+  document.getElementById("duvDashboard").style.display = "none";
+  document.getElementById("authContainer").style.display = "block";
+  showLogin();
+};
+
+async function checkDuvSession() {
+  if (!supabase) {
+    authMessage("Supabase library did not load. Refresh and try again.", true);
+    return;
+  }
+
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    authMessage("Could not check your login session.", true);
+    return;
+  }
+
+  if (data.session) {
+    enterDashboard();
+  } else {
+    document.getElementById("duvDashboard").style.display = "none";
+    document.getElementById("authContainer").style.display = "block";
+  }
+}
+
+checkDuvSession();
 
 alert("DUV REGISTER STATUS: " + typeof window.duvRegister);
-
 </script>
 </body>
 </html>
-                                                                                                                                                            </html>
+                                                                                                                                     </html>
