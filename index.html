@@ -1070,7 +1070,7 @@ window.duvLogout = async function() {
     return;
   }
 
-  const { error } = await supabase.auth.signOut();
+  const { error } = await duvClient.auth.signOut();
 
   if (error) {
     showToast("Could not log out.");
@@ -1083,12 +1083,12 @@ window.duvLogout = async function() {
 };
 
 async function checkDuvSession() {
-  if (!supabase) {
+  if (!duvClient) {
     authMessage("Supabase library did not load. Refresh and try again.", true);
     return;
   }
 
-  const { data, error } = await supabase.auth.getSession();
+  const { data, error } = await duvClient.auth.getSession();
 
   if (error) {
     authMessage("Could not check your login session.", true);
