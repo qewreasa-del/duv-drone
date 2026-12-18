@@ -657,7 +657,7 @@ const target=360-index*segment-segment/2;
   
 wheelRotation+=1800+target;  
 document.getElementById("spinWheel").style.transform =
-  `rotate(${wheelRotation}deg)`; 
+`rotate(${wheelRotation}deg)`;
   
 await new Promise(resolve=>setTimeout(resolve,5100));  
   
@@ -927,11 +927,8 @@ renderPackages();
 alert("FIRST SCRIPT ENDED");
     console.log("TEST: SECOND SCRIPT REACHED");
 </script>
-  
 
-</script>
-
-
+<script>
 const SUPABASE_URL = "https://axtiufqgusmlbuzdvvce.supabase.co";
 const SUPABASE_KEY = "sb_publishable_d0R-DFXO0eS9VsdlFX4LTw_Ok3TwHyk";  
   
@@ -1108,6 +1105,6 @@ async function checkDuvSession() {
 alert("DUV REGISTER STATUS: " + typeof window.duvRegister);
 
 </script>
-    </body>
+</body>
 </html>
                                                                                                                                                             </html>
