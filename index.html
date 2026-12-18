@@ -256,7 +256,7 @@ margin:10px 0;
   <label class="screen-label">Confirm Password</label>  
   <input class="screen-input" id="regConfirmPassword" type="password" autocomplete="new-password" placeholder="Repeat password">  
 
-  <button type="button" class="screen-button" onclick="alert(typeof window.duvRegister);window.duvRegister()">CREATE ACCOUNT</button>
+  <button type="button" class="screen-button" onclick="window.duvRegister()">CREATE ACCOUNT</button>
 
   <p style="text-align:center;margin-top:18px;">  
     Already registered?  
@@ -490,17 +490,13 @@ onclick="navigate('Services')">
 
 </nav>  <div id="toast" class="toast"></div>  
 </div>  
-  <script>
-window.addEventListener("error", function(e) {
-  alert("DUV ERROR: " + e.message);
-});
-  </script>
+  
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
 
     
-alert("SUPABASE LOADED: " + !!window.supabase);
+
   
 const packages = [  
 {name:"DUV Drone v1",amount:3000,daily:1500,total:75000,image:"images/drone-1.png"},  
@@ -939,8 +935,7 @@ const SUPABASE_KEY = "sb_publishable_d0R-DFXO0eS9VsdlFX4LTw_Ok3TwHyk";
 
 let duvClient = null;
 
-alert("DUV SUPABASE SCRIPT STARTED");
-alert("Supabase loaded: " + !!window.supabase);
+
 
 if (window.supabase && window.supabase.createClient) {
   duvClient = window.supabase.createClient(
@@ -1108,10 +1103,7 @@ async function checkDuvSession() {
 
 checkDuvSession();
 
-alert("DUV REGISTER STATUS: " + typeof window.duvRegister);
-    alert("LOGIN: " + typeof window.duvLogin);
-alert("REGISTER: " + typeof window.duvRegister);
-alert("SHOW REGISTER: " + typeof window.showRegister);
+
 </script>
 </body>
 </html>
