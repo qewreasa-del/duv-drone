@@ -1065,7 +1065,7 @@ window.duvLogin = async function() {
 };
 
 window.duvLogout = async function() {
-  if (!supabase) {
+  if (!duvClient) {
     authMessage("Supabase did not load.", true);
     return;
   }
@@ -1114,4 +1114,4 @@ alert("SHOW REGISTER: " + typeof window.showRegister);
 </body>
 </html>
 
-                                                                                                                                     </html>
+                                                                                                                                     
