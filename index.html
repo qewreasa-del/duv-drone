@@ -1028,9 +1028,9 @@ renderPackages();
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+
 <script>
 const SUPABASE_URL = "https://axtiufqgusmlbuzdvvce.supabase.co";
-  alert("SECOND SCRIPT LOADED");
 const SUPABASE_KEY = "sb_publishable_d0R-DFXO0eS9VsdlFX4LTw_Ok3TwHyk";
 
 let supabase = null;
@@ -1049,17 +1049,17 @@ function authMessage(message, error = false) {
   el.style.color = error ? "#c62828" : "#176b35";
 }
 
-function showLogin() {
+window.showLogin = function () {
   document.getElementById("loginForm").style.display = "block";
   document.getElementById("registerForm").style.display = "none";
   authMessage("");
-}
+};
 
-function showRegister() {
+window.showRegister = function () {
   document.getElementById("loginForm").style.display = "none";
   document.getElementById("registerForm").style.display = "block";
   authMessage("");
-}
+};
 
 function enterDashboard() {
   document.getElementById("authContainer").style.display = "none";
@@ -1067,6 +1067,10 @@ function enterDashboard() {
 }
 
 async function loginWithCredentials(username, password) {
+  if (!supabase) {
+    throw new Error("Supabase did not load. Check your internet connection.");
+  }
+
   const email = username.toLowerCase() + "@duv.invalid";
 
   const { error } = await supabase.auth.signInWithPassword({
@@ -1080,9 +1084,7 @@ async function loginWithCredentials(username, password) {
   showToast("Welcome to DUV!");
 }
 
-
-async function duvRegister() {
-  alert("DUV REGISTER FUNCTION STARTED");
+window.duvRegister = async function () {
   const username = document.getElementById("regUsername").value.trim().toLowerCase();
   const phone = document.getElementById("regPhone").value.trim();
   const password = document.getElementById("regPassword").value;
@@ -1131,15 +1133,15 @@ async function duvRegister() {
   } catch (error) {
     authMessage("Registration error: " + error.message, true);
   }
-}
+};
 
-
-async function duvLogin() {
+window.duvLogin = async function () {
   const username = document.getElementById("loginUsername").value.trim();
   const password = document.getElementById("loginPassword").value;
 
   if (!username || !password) {
-    return authMessage("Enter username and password.", true);
+    authMessage("Enter username and password.", true);
+    return;
   }
 
   authMessage("Logging in...");
@@ -1147,11 +1149,16 @@ async function duvLogin() {
   try {
     await loginWithCredentials(username, password);
   } catch (error) {
-    authMessage("Incorrect username or password.", true);
+    authMessage("Login error: " + error.message, true);
   }
-}
+};
 
-async function duvLogout() {
+window.duvLogout = async function () {
+  if (!supabase) {
+    authMessage("Supabase did not load.", true);
+    return;
+  }
+
   const { error } = await supabase.auth.signOut();
 
   if (error) {
@@ -1162,10 +1169,20 @@ async function duvLogout() {
   document.getElementById("duvDashboard").style.display = "none";
   document.getElementById("authContainer").style.display = "block";
   showLogin();
-}
+};
 
 async function checkDuvSession() {
-  const { data } = await supabase.auth.getSession();
+  if (!supabase) {
+    authMessage("Connection library did not load. Refresh and try again.", true);
+    return;
+  }
+
+  const { data, error } = await supabase.auth.getSession();
+
+  if (error) {
+    authMessage("Could not check your login session.", true);
+    return;
+  }
 
   if (data.session) {
     enterDashboard();
@@ -1176,11 +1193,7 @@ async function checkDuvSession() {
 }
 
 checkDuvSession();
-
-console.log("DUV Supabase connected");
 </script>
 
-</body>
-</html>
 
 
