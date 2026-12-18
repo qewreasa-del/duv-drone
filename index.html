@@ -367,27 +367,37 @@ function money(value){
  Number(value).toLocaleString("en-UG")+" UGX";
 }
 
+
 function renderPackages(){
- const container=document.getElementById("packages");
- container.innerHTML=packages.map((p,i)=>`
+ const container = document.getElementById("packages");
+
+ container.innerHTML = packages.map((p,i) => `
   <div class="package">
    <h2>${p.name}</h2>
-   
-<div class="drone">
- <img src="${p.image}" alt="${p.name}" loading="lazy">
-</div>
+
+   <div class="drone">
+    <img
+     src="${p.image}"
+     alt="${p.name}"
+     onerror="this.src='https://placehold.co/600x300/e5f5fc/0876d1?text=Drone+Image'"
+    >
+   </div>
 
    <div class="details">
     <div><span>Category:</span><strong>${p.power}</strong></div>
-    <div><span>Amount:</span><strong>${money(p.price)}</strong></div>
-    <div><span>Daily Return:</span><strong>${money(p.daily)}</strong></div>
-    <div><span>Total Return:</span><strong>${money(p.total)}</strong></div>
-    <div><span>Duration:</span><strong>${p.days===null?"To be configured":p.days+" Days"}</strong></div>
+    <div><span>Investment:</span><strong>${money(p.price)}</strong></div>
+    <div><span>Daily Earnings:</span><strong>${money(p.daily)}</strong></div>
+    <div><span>50-Day Earnings:</span><strong>${money(p.total)}</strong></div>
+    <div><span>Duration:</span><strong>${p.days} Days</strong></div>
    </div>
-   <button class="invest" onclick="invest(${i})">View Package</button>
+
+   <button class="invest" onclick="invest(${i})">
+    View Package
+   </button>
   </div>
  `).join("");
 }
+
 
 function showPage(id,button){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
