@@ -1,0 +1,381 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0876d1">
+<title>DUV | Drone Investment Platform</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ font-family:Arial,sans-serif;
+ background:#d9effb;
+ color:#142b40;
+ padding-bottom:90px;
+}
+button{cursor:pointer;font-family:inherit}
+header{
+ background:linear-gradient(120deg,#0876d1,#65b7ed);
+ color:white;padding:20px 18px 24px;
+ border-radius:0 0 25px 25px;
+}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px}
+.logo small{display:block;font-size:11px;letter-spacing:3px}
+.balance{
+ margin-top:22px;background:#ffffff20;
+ padding:17px;border-radius:16px;
+}
+.balance span{font-size:14px}
+.balance h1{font-size:30px;margin-top:7px}
+.quick{
+ display:grid;grid-template-columns:repeat(3,1fr);
+ gap:12px;margin-top:22px;
+}
+.quick button{
+ border:0;border-radius:14px;padding:13px 5px;
+ background:white;color:#0876d1;
+ font-weight:bold;font-size:13px;
+}
+.quick b{display:block;font-size:25px;margin-bottom:7px}
+.notice{
+ margin:18px 16px;padding:13px;
+ background:#4c9bdc;color:white;
+ border-radius:12px;font-size:13px;
+ text-align:center;
+}
+main{padding:0 15px}
+.section-title{
+ font-size:21px;font-weight:800;margin:24px 3px 15px;
+}
+.package{
+ background:#b9dcec;border:1px solid #a5cede;
+ border-radius:20px;padding:16px;
+ margin-bottom:17px;
+ box-shadow:0 5px 14px #477d961c;
+}
+.package h2{text-align:center;font-size:23px;margin-bottom:14px}
+.drone{
+ height:130px;border-radius:14px;
+ background:linear-gradient(135deg,#dff5ff,#8fc6e5);
+ display:flex;align-items:center;justify-content:center;
+ font-size:76px;margin-bottom:14px;
+}
+.details{
+ background:#5a9bd5;color:white;
+ border-radius:15px;padding:17px;
+ line-height:2.1;font-size:14px;
+}
+.details div{display:flex;justify-content:space-between;gap:10px}
+.details strong{text-align:right}
+.invest{
+ width:100%;padding:15px;border:0;border-radius:30px;
+ background:#142b40;color:white;
+ font-weight:bold;font-size:16px;margin-top:14px;
+}
+.invest:active,.quick button:active{opacity:.75}
+.page{display:none}
+.page.active{display:block}
+.panel{
+ background:#b9dcec;border-radius:18px;
+ padding:17px;margin:15px 0;
+}
+.panel h3{margin-bottom:15px}
+.field{margin-bottom:14px}
+.field label{display:block;margin-bottom:7px;font-size:14px}
+.field input,.field select{
+ width:100%;padding:13px;border:1px solid #aacbdc;
+ border-radius:10px;font-size:15px;background:white;
+}
+.primary{
+ width:100%;padding:14px;background:#0876d1;
+ color:white;border:0;border-radius:10px;font-weight:bold;
+}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{padding:11px 7px;border-bottom:1px solid #9bc4d8;text-align:left}
+.status{color:#a15d00;font-weight:bold}
+.profile{text-align:center;padding:25px}
+.avatar{
+ width:75px;height:75px;border-radius:50%;
+ background:#0876d1;color:white;font-size:32px;
+ display:grid;place-items:center;margin:0 auto 12px;
+}
+nav{
+ position:fixed;bottom:0;left:0;width:100%;
+ display:grid;grid-template-columns:repeat(5,1fr);
+ background:#b9dcec;border-top:1px solid #9bc4d8;
+ padding:10px 2px 17px;z-index:5;
+}
+nav button{
+ border:0;background:none;color:#24445b;
+ font-size:11px;padding:5px 0;
+}
+nav button span{display:block;font-size:23px;margin-bottom:4px}
+nav button.active{color:#0876d1;font-weight:bold}
+.modal{
+ display:none;position:fixed;inset:0;
+ background:#0009;z-index:10;
+ align-items:center;justify-content:center;padding:18px;
+}
+.modal.show{display:flex}
+.modal-content{
+ width:100%;max-width:400px;background:#e5f5fc;
+ padding:22px;border-radius:18px;
+}
+.modal-head{display:flex;justify-content:space-between;margin-bottom:20px}
+.close{border:0;background:none;font-size:25px}
+.demo{
+ background:#fff2cc;color:#725400;padding:11px;
+ border-radius:10px;font-size:12px;margin-top:15px;
+}
+.empty{text-align:center;padding:25px;color:#54748a}
+@media(min-width:700px){
+ main{max-width:800px;margin:auto}
+ header{padding-left:max(25px,calc((100% - 760px)/2))}
+ .package{padding:22px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="top">
+  <div class="logo">DUV <small>DRONE INVESTMENT</small></div>
+  <div style="font-size:28px">🛸</div>
+ </div>
+
+ <div class="balance">
+  <span>Account Balance</span>
+  <h1 id="balance">0 UGX</h1>
+  <span>Available balance</span>
+ </div>
+
+ <div class="quick">
+  <button onclick="openModal('depositModal')">
+   <b>＋</b>Add Funds
+  </button>
+  <button onclick="openModal('withdrawModal')">
+   <b>⇄</b>Withdraw
+  </button>
+  <button onclick="showPage('team')">
+   <b>♧</b>Team
+  </button>
+ </div>
+</header>
+
+<div class="notice">
+ Welcome to DUV — Drone Technology Investment Platform
+</div>
+
+<main>
+
+<!-- HOME -->
+<section class="page active" id="home">
+ <h2 class="section-title">Available Drone Packages</h2>
+
+ <div id="packages"></div>
+
+ <div class="panel">
+  <h3>About DUV</h3>
+  <p>Explore our drone technology packages and account services.</p>
+ </div>
+</section>
+
+<!-- TEAM -->
+<section class="page" id="team">
+ <h2 class="section-title">My Team</h2>
+ <div class="panel">
+  <h3>Team Overview</h3>
+  <p>Total Members: <strong id="teamCount">0</strong></p>
+  <p style="margin-top:12px">Referral Code: <strong id="referral">DUV0001</strong></p>
+  <button class="primary" style="margin-top:15px"
+   onclick="copyReferral()">Copy Referral Code</button>
+ </div>
+</section>
+
+<!-- DRONES -->
+<section class="page" id="drones">
+ <h2 class="section-title">My Drone Packages</h2>
+ <div class="panel">
+  <p class="empty">Your purchased drone packages will appear here after the account system is connected.</p>
+ </div>
+</section>
+
+<!-- STATEMENT -->
+<section class="page" id="statement">
+ <h2 class="section-title">Account Statement</h2>
+ <div class="panel">
+  <h3>Transaction History</h3>
+  <div style="overflow-x:auto">
+   <table>
+    <thead>
+     <tr><th>Date</th><th>Type</th><th>Amount</th><th>Status</th></tr>
+    </thead>
+    <tbody id="transactions">
+     <tr><td colspan="4" class="empty">No transactions yet</td></tr>
+    </tbody>
+   </table>
+  </div>
+ </div>
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="profile">
+ <h2 class="section-title">My Profile</h2>
+ <div class="panel profile">
+  <div class="avatar">👤</div>
+  <h3>DUV Member</h3>
+  <p>Account information</p>
+ </div>
+ <div class="panel">
+  <p style="margin-bottom:15px">Account: DUV Member</p>
+  <p style="margin-bottom:15px">Currency: UGX</p>
+  <p>Platform: DUV</p>
+ </div>
+</section>
+
+</main>
+
+<!-- BOTTOM NAVIGATION -->
+<nav>
+ <button class="active" onclick="showPage('home',this)">
+  <span>⌂</span>Home
+ </button>
+ <button onclick="showPage('team',this)">
+  <span>♧</span>Team
+ </button>
+ <button onclick="showPage('drones',this)">
+  <span>🛸</span>Drones
+ </button>
+ <button onclick="showPage('statement',this)">
+  <span>▤</span>Statement
+ </button>
+ <button onclick="showPage('profile',this)">
+  <span>♙</span>Profile
+ </button>
+</nav>
+
+<!-- DEPOSIT MODAL -->
+<div class="modal" id="depositModal">
+ <div class="modal-content">
+  <div class="modal-head">
+   <h2>Add Funds</h2>
+   <button class="close" onclick="closeModal()">×</button>
+  </div>
+  <form onsubmit="demoTransaction(event,'Deposit')">
+   <div class="field">
+    <label>Amount (UGX)</label>
+    <input type="number" min="1" required placeholder="Enter amount">
+   </div>
+   <div class="field">
+    <label>Payment Method</label>
+    <select required>
+     <option value="">Select method</option>
+     <option>Mobile Money</option>
+     <option>Bank Transfer</option>
+    </select>
+   </div>
+   <button class="primary">Continue</button>
+  </form>
+ </div>
+</div>
+
+<!-- WITHDRAW MODAL -->
+<div class="modal" id="withdrawModal">
+ <div class="modal-content">
+  <div class="modal-head">
+   <h2>Withdraw Funds</h2>
+   <button class="close" onclick="closeModal()">×</button>
+  </div>
+  <form onsubmit="demoTransaction(event,'Withdrawal')">
+   <div class="field">
+    <label>Amount (UGX)</label>
+    <input type="number" min="1" required placeholder="Enter amount">
+   </div>
+   <div class="field">
+    <label>Mobile Money Number</label>
+    <input type="tel" required placeholder="Enter phone number">
+   </div>
+   <button class="primary">Submit Request</button>
+  </form>
+ </div>
+</div>
+
+<script>
+// DUV FRONTEND STARTER
+// Connect a secure backend before accepting real transactions.
+
+const packages = [
+ {name:"Scout Drone",power:"Entry Level",price:null,daily:null,total:null,days:null,icon:"🛸"},
+ {name:"Survey Drone",power:"Professional",price:null,daily:null,total:null,days:null,icon:"🚁"},
+ {name:"Cargo Drone",power:"Advanced",price:null,daily:null,total:null,days:null,icon:"🚀"}
+];
+
+function money(value){
+ return value === null ? "To be configured" :
+ Number(value).toLocaleString("en-UG")+" UGX";
+}
+
+function renderPackages(){
+ const container=document.getElementById("packages");
+ container.innerHTML=packages.map((p,i)=>`
+  <div class="package">
+   <h2>${p.name}</h2>
+   <div class="drone">${p.icon}</div>
+   <div class="details">
+    <div><span>Category:</span><strong>${p.power}</strong></div>
+    <div><span>Amount:</span><strong>${money(p.price)}</strong></div>
+    <div><span>Daily Return:</span><strong>${money(p.daily)}</strong></div>
+    <div><span>Total Return:</span><strong>${money(p.total)}</strong></div>
+    <div><span>Duration:</span><strong>${p.days===null?"To be configured":p.days+" Days"}</strong></div>
+   </div>
+   <button class="invest" onclick="invest(${i})">View Package</button>
+  </div>
+ `).join("");
+}
+
+function showPage(id,button){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+ if(button)button.classList.add("active");
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function openModal(id){
+ document.getElementById(id).classList.add("show");
+}
+function closeModal(){
+ document.querySelectorAll(".modal").forEach(m=>m.classList.remove("show"));
+}
+
+function invest(index){
+ alert("You selected "+packages[index].name+
+ "\nPackage configuration and secure account integration are required before investment.");
+}
+
+function demoTransaction(event,type){
+ event.preventDefault();
+ alert(type+" form received in this demonstration. No money has been transferred and no transaction has been processed.");
+ closeModal();
+ event.target.reset();
+}
+
+function copyReferral(){
+ const code=document.getElementById("referral").textContent;
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(code)
+   .then(()=>alert("Referral code copied"));
+ }else{
+  alert("Your referral code is "+code);
+ }
+}
+
+renderPackages();
+</script>
+
+</body>
+</html>
