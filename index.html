@@ -1,1 +1,1096 @@
+<!DOCTYPE html>  <html lang="en">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<meta name="theme-color" content="#a9d1ea">  
+<title>DUV | Drone Utility Ventures</title>  <style>  
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}  
+body{background:#a9d1ea;color:#111827;min-height:100vh;display:flex;justify-content:center}  
+.app-container{width:100%;max-width:480px;background:#a9d1ea;min-height:100vh;padding-bottom:90px;position:relative;overflow-x:hidden}  
+  
+/* ORIGINAL HEADER */  
+.hero-header{  
+background:linear-gradient(135deg,#dceaf3 0%,#b7cfe0 55%,#eef4f8 100%);  
+border-bottom-left-radius:36px;border-bottom-right-radius:36px;  
+padding:20px 20px 26px;box-shadow:0 4px 14px rgba(15,35,60,.08)  
+}  
+.header-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}  
+.brand-balance-wrap{display:flex;align-items:center;gap:14px}  
+.brand{display:flex;flex-direction:column;align-items:flex-start}  
+.brand-text{font-size:28px;font-weight:800;color:#1e3a5f;letter-spacing:-.5px;line-height:1}  
+.brand-sub{font-size:8px;font-weight:800;letter-spacing:1px;color:#315b80;margin-top:4px}  
+.balance-box{display:flex;flex-direction:column}  
+.balance-label{font-size:16px;font-weight:600;color:#111}  
+.balance-amount{font-size:20px;font-weight:800;color:#0b1220}  
+.status-badge{width:52px;height:52px;background:#5cb85c;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(92,184,92,.4);flex-shrink:0}  
+.status-badge-inner{width:34px;height:34px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;color:#5cb85c}  
+  
+/* ORIGINAL QUICK ACTIONS */  
+.quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:center}  
+.action-btn{background:transparent;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;color:#0b1220;font-size:15px;font-weight:600}  
+.action-btn:active{transform:scale(.94)}  
+  
+/* ORIGINAL TICKER */  
+.marquee-bar{margin:18px 18px 20px;background:#5d9ce6;color:white;border-radius:20px;padding:10px 14px;overflow:hidden;white-space:nowrap;box-shadow:0 2px 6px rgba(30,80,140,.15)}  
+.marquee-text{display:inline-block;padding-left:100%;font-size:15px;font-weight:500;animation:scrollLeft 18s linear infinite}  
+@keyframes scrollLeft{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}  
+  
+/* ORIGINAL PACKAGE DESIGN */  
+.section-title{font-size:24px;font-weight:800;color:#161b26;margin:0 18px 14px}  
+.cards-list{display:flex;flex-direction:column;gap:18px;padding:0 14px}  
+.turbine-card{background:rgba(169,209,234,.85);border:1.5px solid #82b4d6;border-radius:18px;padding:16px;box-shadow:0 4px 12px rgba(20,60,100,.08)}  
+.card-title{text-align:center;font-size:22px;font-weight:800;color:#161b26;margin-bottom:14px}  
+.card-body{display:flex;align-items:center;gap:14px}  
+.turbine-graphic{width:34%;display:flex;justify-content:center;align-items:center;flex-shrink:0;min-width:0}  
+.drone-image{width:100%;height:115px;object-fit:contain;display:block;background:transparent}  
+.stats-panel{width:66%;background:#5d9ce6;border:1px solid #3f7ec8;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}  
+.stat-row{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:14px}  
+.stat-label{color:white;font-weight:600}  
+.stat-value{color:#0e1726;font-weight:700;text-align:right}  
+.invest-btn{margin-top:14px;margin-left:34%;width:66%;background:#1f2b3d;color:white;border:none;border-radius:26px;padding:13px 0;font-size:16px;font-weight:700;cursor:pointer}  
+.invest-btn:active{transform:scale(.97)}  
+  
+/* ORIGINAL BOTTOM NAVIGATION */  
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#a1cae4;border-top:1px solid #86b4d3;display:flex;justify-content:space-around;align-items:center;padding:10px 0 12px;z-index:100}  
+.nav-item{background:transparent;border:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:#1c2431;font-size:12px;font-weight:600;cursor:pointer}  
+.nav-item.active{color:#0b1220;font-weight:800}  
+  
+/* TOAST */  
+.toast{position:fixed;bottom:82px;left:50%;transform:translateX(-50%) translateY(20px);background:#1f2b3d;color:white;padding:10px 18px;border-radius:24px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:200;white-space:nowrap}  
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}  
+  
+/* ADDED SCREENS - ORIGINAL COLOUR THEME */  
+.app-screen{display:none;padding:0 14px 20px}  
+.app-screen.active{display:block}  
+.screen-heading{font-size:24px;font-weight:800;color:#161b26;margin:0 4px 16px}  
+.screen-card{background:rgba(169,209,234,.85);border:1.5px solid #82b4d6;border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 4px 12px rgba(20,60,100,.08)}  
+.screen-card h3{font-size:19px;color:#1e3a5f;margin-bottom:12px}  
+.screen-card p{font-size:14px;line-height:1.6;margin:8px 0}  
+.screen-label{display:block;font-size:14px;font-weight:700;margin:13px 0 6px}  
+.screen-input{width:100%;padding:13px;border:1px solid #82b4d6;border-radius:10px;background:#fff;font-size:15px;outline:none;color:#111827}  
+.screen-input:focus{border-color:#3f7ec8}  
+.screen-button{width:100%;border:0;border-radius:26px;padding:13px;background:#1f2b3d;color:white;font-size:15px;font-weight:700;margin-top:14px;cursor:pointer}  
+.screen-button:active{transform:scale(.98)}  
+.back-button{border:0;background:transparent;color:#1e3a5f;font-size:15px;font-weight:800;padding:5px 0;margin:0 0 14px;cursor:pointer}  
+.screen-notice{background:#fff2d5;border:1px solid #e9ce89;color:#72551d;padding:12px;border-radius:10px;font-size:12px;line-height:1.5;margin-top:13px}  
+.empty-state{text-align:center;padding:24px 10px;color:#496b86;font-size:14px;line-height:1.7}  
+.package-detail-row{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #82b4d6;font-size:14px}  
+.package-detail-row strong{text-align:right}  
+.profile-icon{width:65px;height:65px;border-radius:50%;background:#5d9ce6;color:white;display:flex;align-items:center;justify-content:center;font-size:30px;margin:0 auto 14px}  
+  
+@media(max-width:370px){  
+.brand-text{font-size:23px}  
+.balance-amount{font-size:16px}  
+.turbine-card{padding:11px}  
+.card-body{gap:8px}  
+.stats-panel{padding:9px}  
+.stat-row{font-size:11px}  
+.drone-image{height:100px}  
+}  
+    
+/* DUV TEAM SPIN WHEEL */  
+.spin-card{  
+background:linear-gradient(145deg,#dceaf3,#a9d1ea);  
+border:1.5px solid #82b4d6;  
+border-radius:20px;  
+padding:18px;  
+margin-bottom:16px;  
+text-align:center;  
+box-shadow:0 4px 12px rgba(20,60,100,.08);  
+}  
+.spin-wheel-wrap{  
+width:270px;  
+max-width:100%;  
+aspect-ratio:1;  
+margin:20px auto;  
+position:relative;  
+}  
+.spin-wheel{  
+width:100%;  
+height:100%;  
+border-radius:50%;  
+border:7px solid white;  
+background:conic-gradient(  
+#e9b83f 0deg 60deg,  
+#3989d8 60deg 120deg,  
+#e9b83f 120deg 180deg,  
+#3989d8 180deg 240deg,  
+#e9b83f 240deg 300deg,  
+#3989d8 300deg 360deg  
+);  
+box-shadow:0 5px 18px rgba(0,0,0,.2);  
+position:relative;  
+transition:transform 5s cubic-bezier(.12,.75,.15,1);  
+}  
+.spin-wheel span{  
+position:absolute;  
+font-weight:900;  
+font-size:15px;  
+color:#102c4b;  
+}  
+.spin-pointer{  
+position:absolute;  
+top:-12px;  
+left:50%;  
+transform:translateX(-50%);  
+z-index:5;  
+color:#e53935;  
+font-size:32px;  
+}  
+.spin-center{  
+position:absolute;  
+top:50%;  
+left:50%;  
+transform:translate(-50%,-50%);  
+width:58px;  
+height:58px;  
+background:white;  
+border:4px solid #1f2b3d;  
+border-radius:50%;  
+z-index:3;  
+display:flex;  
+align-items:center;  
+justify-content:center;  
+font-weight:900;  
+}  
+.spin-button{  
+width:100%;  
+background:#1f2b3d;  
+color:white;  
+border:0;  
+border-radius:25px;  
+padding:14px;  
+font-size:17px;  
+font-weight:800;  
+margin-top:12px;  
+}  
+.spin-button:disabled{  
+opacity:.5;  
+}  
+.spin-count{  
+font-size:25px;  
+font-weight:900;  
+color:#1e3a5f;  
+}  
+.spin-result{  
+font-size:18px;  
+font-weight:800;  
+color:#1e3a5f;  
+margin-top:12px;  
+}  
+.spin-history{  
+text-align:left;  
+font-size:13px;  
+line-height:1.8;  
+}  
+.spin-label{  
+display:flex;  
+justify-content:space-between;  
+padding:9px 0;  
+border-bottom:1px solid #82b4d6;  
+font-weight:700;  
+}  
+  /* PURCHASES AND SERVICES */  
+.purchase-status{  
+display:inline-block;  
+padding:6px 12px;  
+border-radius:20px;  
+font-size:12px;  
+font-weight:800;  
+background:#dceaf3;  
+color:#1e3a5f;  
+}  
+.purchase-row{  
+padding:13px 0;  
+border-bottom:1px solid #82b4d6;  
+}  
+.purchase-row h4{  
+font-size:16px;  
+color:#1e3a5f;  
+margin-bottom:8px;  
+}  
+.purchase-info{  
+display:flex;  
+justify-content:space-between;  
+gap:10px;  
+font-size:13px;  
+margin:6px 0;  
+}  
+.telegram-icon{  
+font-size:48px;  
+text-align:center;  
+margin:10px 0;  
+  }  
+  
+</style>  </head>  <body>  <div id="authContainer" style="width:100%;max-width:480px;padding:25px 18px;margin:auto;">  
+  <div class="screen-card">  
+    <h2 style="text-align:center;color:#1e3a5f;font-size:28px;">DUV</h2>  
+    <p style="text-align:center;margin-bottom:20px;">DRONE UTILITY VENTURES</p>  <div id="loginForm">  
+  <h3>Member Login</h3>  
 
+  <label class="screen-label">Username</label>  
+  <input class="screen-input" id="loginUsername" autocomplete="username" placeholder="Enter username">  
+
+  <label class="screen-label">Password</label>  
+  <input class="screen-input" id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter password">  
+
+  <button class="screen-button" onclick="duvLogin()">LOGIN</button>  
+  <p style="text-align:center;margin-top:18px;">  
+    Don't have an account?  
+    <a href="#" onclick="showRegister();return false;">Register</a>  
+  </p>  
+</div>  
+
+<div id="registerForm" style="display:none;">  
+  <h3>Create DUV Account</h3>  
+
+  <label class="screen-label">Username</label>  
+  <input class="screen-input" id="regUsername" autocomplete="username" placeholder="Choose username">  
+
+  <label class="screen-label">Phone Number</label>  
+  <input class="screen-input" id="regPhone" type="tel" autocomplete="tel" placeholder="e.g. 2567XXXXXXXX">  
+
+  <label class="screen-label">Password</label>  
+  <input class="screen-input" id="regPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters">  
+
+  <label class="screen-label">Confirm Password</label>  
+  <input class="screen-input" id="regConfirmPassword" type="password" autocomplete="new-password" placeholder="Repeat password">  
+
+  <button type="button" class="screen-button" onclick="window.duvRegister()">CREATE ACCOUNT</button>  
+
+  <p style="text-align:center;margin-top:18px;">  
+    Already registered?  
+    <a href="#" onclick="showLogin();return false;">Login</a>  
+  </p>  
+</div>  
+
+<p id="authMessage" style="text-align:center;margin-top:15px;font-size:14px;"></p>
+
+  </div>  
+</div>  <div class="app-container" id="duvDashboard" style="display:none;">  <header class="hero-header">  
+<div class="header-top">  
+<div class="brand-balance-wrap">  
+<div class="brand">  
+<div class="brand-text">DUV</div>  
+<div class="brand-sub">DRONE UTILITY VENTURES</div>  
+</div>  
+<div class="balance-box">  
+<span class="balance-label">Balance:</span>  
+<span class="balance-amount" id="balanceDisplay">0 UGX</span>  
+</div>  
+</div>  
+<div class="status-badge" title="Account Status">  
+<div class="status-badge-inner">↗</div>  
+</div>  
+</div>  <div class="quick-actions">  
+<button class="action-btn" onclick="openScreen('deposit')">  
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2">  
+<rect x="2" y="5" width="18" height="14" rx="2"/>  
+<path d="M16 12h.01"/>  
+<circle cx="19" cy="18" r="4" fill="#111"/>  
+</svg>  
+<span>Add Funds</span>  
+</button>  <button class="action-btn" onclick="openScreen('withdraw')">  
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2">  
+<path d="M17 4H7l4-4M7 10h10l-4 4"/>  
+</svg>  
+<span>Withdraw</span>  
+</button>  <button class="action-btn" onclick="navigate('Team')">  
+<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2">  
+<circle cx="12" cy="12" r="9"/>  
+<circle cx="8.5" cy="12" r="1" fill="#111"/>  
+<circle cx="12" cy="12" r="1" fill="#111"/>  
+<circle cx="15.5" cy="12" r="1" fill="#111"/>  
+</svg>  
+<span>Team</span>  
+</button>  
+</div>  
+</header>  <!-- HOME DASHBOARD -->  <div id="homeContent">  
+<div class="marquee-bar">  
+<div class="marquee-text">  
+Welcome to DUV Drone Utility Ventures. Explore our AI drone technology packages.  
+</div>  
+</div>  <h2 class="section-title">DUV AI Drones</h2>  
+<div class="cards-list" id="cardsList"></div>  
+</div>  <!-- TEAM SCREEN -->  <section class="app-screen" id="screen-Team">  
+<button class="back-button" onclick="navigate('Home')">← Back</button>  <h2 class="screen-heading">My Team</h2>  <div class="screen-card">  
+<h3>Team Overview</h3>  
+<p>Total Members: <strong id="teamMembers">0</strong></p>  
+<p>Active Members: <strong id="activeMembers">0</strong></p>  
+<p>Team Rewards: <strong id="teamRewards">0 UGX</strong></p>  
+</div>  <div class="screen-card">  
+<h3>Invite Friends</h3>  
+<p>Invite friends to DUV. When a referred friend completes a verified package purchase, you receive a spin.</p>  <label class="screen-label">Referral Link</label>
+<input class="screen-input" id="referralLink"  
+value="Referral link not configured" readonly>
+
+<button class="screen-button" onclick="copyReferral()">  
+Copy Referral Link  
+</button>  
+</div>  <div class="spin-card">  
+<h3>🎡 DUV Lucky Spin</h3>  
+<p>Earn spins when your invited friends complete qualifying purchases.</p>  <p style="margin-top:12px">Available Spins</p>  
+<div class="spin-count" id="spinCount">0</div>  <div class="spin-wheel-wrap">  
+<div class="spin-pointer">▼</div>  
+<div class="spin-wheel" id="spinWheel">  
+<span style="top:12%;left:65%">1K</span>  
+<span style="top:43%;right:5%">2K</span>  
+<span style="bottom:17%;right:17%">3K</span>  
+<span style="bottom:12%;left:32%">4K</span>  
+<span style="top:43%;left:5%">5K</span>  
+<span style="top:12%;left:22%">10K</span>  
+</div>  
+<div class="spin-center">DUV</div>  
+</div>  <button class="spin-button" id="spinButton"  
+onclick="spinWheel()" disabled>
+SPIN NOW
+</button>
+
+<div class="spin-result" id="spinResult">  
+No spins available yet.  
+</div>  <div class="screen-notice">  
+Spins are credited only after a referred friend's purchase has been verified. Rewards must also be confirmed by the DUV server.  
+</div>  
+</div>  <div class="screen-card">  
+<h3>Purchase Spin Rewards</h3>  <div class="spin-label"><span>3,000 UGX purchase</span><strong>1,000 UGX</strong></div>  
+<div class="spin-label"><span>5,000 UGX purchase</span><strong>2,000 UGX</strong></div>  
+<div class="spin-label"><span>10,000 UGX purchase</span><strong>3,000 UGX</strong></div>  
+<div class="spin-label"><span>20,000 UGX purchase</span><strong>4,000 UGX</strong></div>  
+<div class="spin-label"><span>30,000 UGX purchase</span><strong>5,000 UGX</strong></div>  
+<div class="spin-label"><span>50,000 UGX purchase</span><strong>10,000 UGX</strong></div>  
+</div>  <div class="screen-card">  
+<h3>Spin History</h3>  
+<div id="spinHistory" class="spin-history">  
+No spin history yet.  
+</div>  
+</div>  
+</section>  <!-- DRONES SCREEN -->  <section class="app-screen" id="screen-Drones">  
+<button class="back-button" onclick="navigate('Home')">← Back</button>  
+<h2 class="screen-heading">DUV Drone Collection</h2>  
+<p style="font-size:13px;margin:0 4px 14px">Explore all available drone packages.</p>  
+<div class="cards-list" id="droneCardsList"></div>  
+</section>  <!-- STATEMENT SCREEN -->  <section class="app-screen" id="screen-Statement">  
+<button class="back-button" onclick="navigate('Home')">← Back</button>  
+<h2 class="screen-heading">Statement</h2>  
+<div class="screen-card">  
+<h3>Transaction History</h3>  
+<div class="empty-state">  
+<div style="font-size:32px">▤</div>  
+No transactions to display yet.  
+<br>  
+Your transaction history will appear here when connected to the account database.  
+</div>  
+</div>  
+</section>  <!-- PROFILE SCREEN -->  <section class="app-screen" id="screen-Profile">  
+<button class="back-button" onclick="navigate('Home')">← Back</button>  
+<h2 class="screen-heading">My Profile</h2>  <div class="screen-card">  
+<div class="profile-icon">♙</div>  
+<h3 style="text-align:center">Account Profile</h3>  
+<p>Account Name: Not connected</p>  
+<p>Phone Number: Not connected</p>  
+<p>Account Balance: 0 UGX</p>  
+<p>Account Status: Demo</p>  <div class="screen-notice">  
+Your real account information will appear here after secure login and backend integration.  
+</div>  <button class="screen-button" onclick="duvLogout()">LOG OUT</button>
+
+</div>  
+</section>  
+  <!-- PURCHASES SCREEN -->  
+<section class="app-screen" id="screen-Purchases">  
+<button class="back-button" onclick="navigate('Home')">← Back</button>  
+<h2 class="screen-heading">My Purchases</h2>  <div class="screen-card">  
+<h3>Purchased Packages</h3>  
+<div id="purchasesList">  
+<div class="empty-state">  
+<div style="font-size:32px">🛒</div>  
+No purchases found yet.  
+<br>  
+Your confirmed drone purchases will appear here.  
+</div>  
+</div>  
+</div>  
+</section>  <!-- SERVICES SCREEN -->  <section class="app-screen" id="screen-Services">  
+<button class="back-button" onclick="navigate('Home')">← Back</button>  
+<h2 class="screen-heading">Customer Services</h2>  <div class="screen-card">  
+<h3>Telegram Support</h3>  
+<div class="telegram-icon">✈️</div>  
+<p style="text-align:center">  
+Need help with your DUV account?  
+Contact our support team through Telegram.  
+</p>  <button class="screen-button" onclick="openTelegram()">  
+Join Telegram Support  
+</button>  <div class="screen-notice">  
+Telegram support link must be configured before this button can open your support group.  
+</div>  
+</div>  
+</section>  <!-- ADD FUNDS SCREEN -->  <section class="app-screen" id="screen-deposit">  
+<button class="back-button" onclick="navigate('Home')">← Back</button>  
+<h2 class="screen-heading">Add Funds</h2>  
+<div class="screen-card">  
+<h3>Deposit Request</h3>  
+<label class="screen-label">Amount (UGX)</label>  
+<input class="screen-input" type="number" id="depositAmount" min="1" placeholder="Enter amount">  <label class="screen-label">Payment Reference</label>
+<input class="screen-input" type="text" id="depositReference" placeholder="Enter payment reference (optional)">
+
+<button class="screen-button" onclick="submitDeposit()">Submit Deposit Request</button>
+
+<div class="screen-notice">Demonstration only. This page does not receive payments or add money to your balance. A secure payment backend must be connected first.</div>  
+</div>  
+</section>  <!-- WITHDRAW SCREEN -->  <section class="app-screen" id="screen-withdraw">  
+<button class="back-button" onclick="navigate('Home')">← Back</button>  
+<h2 class="screen-heading">Withdraw Funds</h2>  
+<div class="screen-card">  
+<h3>Withdrawal Request</h3>  
+<label class="screen-label">Amount (UGX)</label>  
+<input class="screen-input" type="number" id="withdrawAmount" min="1" placeholder="Enter amount">  <label class="screen-label">Mobile Money Number</label>
+<input class="screen-input" type="tel" id="withdrawNumber" placeholder="Enter mobile money number">
+
+<button class="screen-button" onclick="submitWithdraw()">Submit Withdrawal Request</button>
+
+<div class="screen-notice">Demonstration only. No withdrawal will be sent. Real withdrawals require a secure backend and account verification.</div>  
+</div>  
+</section>  <!-- INVESTMENT DETAILS SCREEN -->  <section class="app-screen" id="screen-Invest">  
+<button class="back-button" onclick="navigate('Home')">← Back</button>  
+<h2 class="screen-heading">Package Details</h2>  
+<div class="screen-card" id="investDetails"></div>  
+</section>  <!-- ORIGINAL BOTTOM NAVIGATION -->  <nav class="bottom-nav">  <button class="nav-item" data-nav="Purchases"  
+onclick="navigate('Purchases')">
+<span>🛒</span><span>Purchases</span>
+</button>
+
+<button class="nav-item active" data-nav="Home"  
+onclick="navigate('Home')">
+<span>⌂</span><span>Home</span>
+</button>
+
+<button class="nav-item" data-nav="Team"  
+onclick="navigate('Team')">
+<span>♧</span><span>Team</span>
+</button>
+
+<button class="nav-item" data-nav="Drones"  
+onclick="navigate('Drones')">
+<span>◈</span><span>Drones</span>
+</button>
+
+<button class="nav-item" data-nav="Statement"  
+onclick="navigate('Statement')">
+<span>▤</span><span>Statement</span>
+</button>
+
+<button class="nav-item" data-nav="Profile"  
+onclick="navigate('Profile')">
+<span>♙</span><span>Profile</span>
+</button>
+
+<button class="nav-item" data-nav="Services"  
+onclick="navigate('Services')">
+<span>✈</span><span>Services</span>
+</button>
+
+</nav>  <div id="toast" class="toast"></div>  
+</div>  
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <script>  
+    
+  
+const packages = [  
+{name:"DUV Drone v1",amount:3000,daily:1500,total:75000,image:"images/drone-1.png"},  
+{name:"DUV Drone V2",amount:5000,daily:2500,total:125000,image:"images/drone-2.png"},  
+{name:"DUV Drone V3",amount:10000,daily:4000,total:200000,image:"images/drone-3.png"},  
+{name:"DUV Drone V4",amount:20000,daily:8000,total:400000,image:"images/drone-4.png"},  
+{name:"DUV Drone v5",amount:30000,daily:10000,total:500000,image:"images/drone-5.png"},  
+{name:"Duv drone v6",amount:50000,daily:15000,total:750000,image:"images/drone-6.png"}  
+];  
+  
+  
+function money(number){  
+return Number(number).toLocaleString("en-US")+" UGX";  
+}  
+  
+/* CREATE PACKAGE CARDS */  
+function createPackageCard(p,index){  
+const card=document.createElement("div");  
+card.className="turbine-card";  
+  
+const title=document.createElement("div");  
+title.className="card-title";  
+title.textContent=p.name;  
+  
+const body=document.createElement("div");  
+body.className="card-body";  
+  
+const graphic=document.createElement("div");  
+graphic.className="turbine-graphic";  
+  
+const img=document.createElement("img");  
+img.className="drone-image";  
+img.src=p.image;  
+img.alt=p.name;  
+img.loading="lazy";  
+img.onerror=function(){  
+this.style.display="none";  
+};  
+graphic.appendChild(img);  
+  
+const stats=document.createElement("div");  
+stats.className="stats-panel";  
+  
+const rows=[  
+["Amount:",money(p.amount)],  
+["Daily Return:",money(p.daily)],  
+["Total Return:",money(p.total)],  
+["Duration:","50 Days"]  
+];  
+  
+rows.forEach(item=>{  
+const row=document.createElement("div");  
+row.className="stat-row";  
+  
+const label=document.createElement("span");  
+label.className="stat-label";  
+label.textContent=item[0];  
+  
+const value=document.createElement("span");  
+value.className="stat-value";  
+value.textContent=item[1];  
+  
+row.append(label,value);  
+stats.appendChild(row);  
+});  
+  
+body.append(graphic,stats);  
+  
+const button=document.createElement("button");  
+button.className="invest-btn";  
+button.textContent="Invest Now";  
+button.addEventListener("click",()=>invest(index));  
+  
+card.append(title,body,button);  
+return card;  
+}  
+    
+/* DUV SECURE SPIN SYSTEM */  
+  
+let availableSpins = 0;  
+let spinning = false;  
+let wheelRotation = 0;  
+  
+function updateSpinDisplay(){  
+document.getElementById("spinCount").textContent=availableSpins;  
+document.getElementById("spinButton").disabled=  
+availableSpins<=0 || spinning;  
+}  
+  
+/*  
+The server must verify referral purchases and  
+return the number of available spins.  
+*/  
+async function loadTeamSpinData(){  
+try{  
+const response=await fetch("/api/team/spins",{  
+credentials:"include"  
+});  
+  
+if(!response.ok)throw new Error("Server unavailable");  
+  
+const data=await response.json();  
+  
+availableSpins=Number(data.availableSpins)||0;  
+  
+document.getElementById("teamMembers").textContent=  
+data.totalMembers??0;  
+  
+document.getElementById("activeMembers").textContent=  
+data.activeMembers??0;  
+  
+document.getElementById("teamRewards").textContent=  
+money(data.teamRewards||0);  
+  
+updateSpinDisplay();  
+}catch(error){  
+availableSpins=0;  
+updateSpinDisplay();  
+}  
+}  
+  
+async function spinWheel(){  
+if(spinning || availableSpins<=0)return;  
+  
+spinning=true;  
+updateSpinDisplay();  
+  
+const button=document.getElementById("spinButton");  
+const result=document.getElementById("spinResult");  
+  
+button.textContent="SPINNING...";  
+result.textContent="Checking your spin...";  
+  
+try{  
+/* Server consumes one verified spin and selects reward */  
+const response=await fetch("/api/team/spin",{  
+method:"POST",  
+credentials:"include",  
+headers:{"Content-Type":"application/json"},  
+body:JSON.stringify({})  
+});  
+  
+if(!response.ok)throw new Error("Spin could not be verified");  
+  
+const data=await response.json();  
+  
+if(!Number.isFinite(Number(data.reward)) ||  
+Number(data.reward)<=0){  
+throw new Error("Invalid reward response");  
+}  
+  
+const rewards=[1000,2000,3000,4000,5000,10000];  
+const reward=Number(data.reward);  
+  
+if(!rewards.includes(reward)){  
+throw new Error("Invalid reward");  
+}  
+  
+const index=rewards.indexOf(reward);  
+const segment=360/6;  
+const target=360-index*segment-segment/2;  
+  
+wheelRotation+=1800+target;  
+document.getElementById("spinWheel").style.transform=  
+`rotate(${wheelRotation}deg)`;  
+  
+await new Promise(resolve=>setTimeout(resolve,5100));  
+  
+result.textContent="You won "+money(reward)+"!";  
+  
+availableSpins=Math.max(0,availableSpins-1);  
+updateSpinDisplay();  
+  
+const history=document.getElementById("spinHistory");  
+  
+if(history.textContent==="No spin history yet."){  
+history.textContent="";  
+}  
+  
+const entry=document.createElement("div");  
+entry.className="spin-label";  
+entry.innerHTML="<span>Spin reward</span>";  
+const value=document.createElement("strong");  
+value.textContent=money(reward);  
+entry.appendChild(value);  
+history.prepend(entry);  
+  
+}catch(error){  
+result.textContent="Spin unavailable. Please try again.";  
+await loadTeamSpinData();  
+}  
+  
+spinning=false;  
+button.textContent="SPIN NOW";  
+updateSpinDisplay();  
+}  
+  /* PURCHASE HISTORY */  
+async function loadPurchases(){  
+const list=document.getElementById("purchasesList");  
+  
+try{  
+const response=await fetch("/api/purchases",{  
+credentials:"include"  
+});  
+  
+if(!response.ok)throw new Error("Purchases unavailable");  
+  
+const data=await response.json();  
+const purchases=data.purchases||[];  
+  
+list.innerHTML="";  
+  
+if(!purchases.length){  
+list.innerHTML=`  
+<div class="empty-state">  
+No purchases found yet.  
+</div>`;  
+return;  
+}  
+  
+purchases.forEach(p=>{  
+const item=document.createElement("div");  
+item.className="purchase-row";  
+  
+const heading=document.createElement("h4");  
+heading.textContent=p.packageName||"DUV Drone Package";  
+  
+const amount=document.createElement("div");  
+amount.className="purchase-info";  
+amount.innerHTML="<span>Amount:</span>";  
+const amountValue=document.createElement("strong");  
+amountValue.textContent=money(p.amount);  
+amount.appendChild(amountValue);  
+  
+const date=document.createElement("div");  
+date.className="purchase-info";  
+date.innerHTML="<span>Purchase Date:</span>";  
+const dateValue=document.createElement("strong");  
+dateValue.textContent=p.date||"Not available";  
+date.appendChild(dateValue);  
+  
+const status=document.createElement("div");  
+status.className="purchase-info";  
+status.innerHTML="<span>Status:</span>";  
+const badge=document.createElement("span");  
+badge.className="purchase-status";  
+badge.textContent=p.status||"Pending";  
+status.appendChild(badge);  
+  
+item.append(heading,amount,date,status);  
+list.appendChild(item);  
+});  
+  
+}catch(error){  
+list.innerHTML=`  
+<div class="empty-state">  
+Purchase records are not connected yet.  
+<br>  
+Your confirmed purchases will appear here after database integration.  
+</div>`;  
+}  
+}  
+  
+/* TELEGRAM SUPPORT */  
+const TELEGRAM_LINK="";  
+  
+function openTelegram(){  
+if(!TELEGRAM_LINK){  
+showToast("Telegram support link is not configured yet.");  
+return;  
+}  
+window.open(TELEGRAM_LINK,"_blank","noopener");  
+  }  
+  
+  
+function renderPackages(){  
+const home=document.getElementById("cardsList");  
+const drones=document.getElementById("droneCardsList");  
+  
+packages.forEach((p,index)=>{  
+home.appendChild(createPackageCard(p,index));  
+drones.appendChild(createPackageCard(p,index));  
+});  
+}  
+  
+/* SCREEN NAVIGATION */  
+function navigate(name){  
+document.getElementById("homeContent").style.display=  
+(name==="Home")?"block":"none";  
+  
+document.querySelectorAll(".app-screen").forEach(screen=>{  
+screen.classList.remove("active");  
+});  
+  
+if(name!=="Home"){  
+const target=document.getElementById("screen-"+name);  
+if(target)target.classList.add("active");  
+}  
+  
+document.querySelectorAll(".nav-item").forEach(button=>{  
+button.classList.toggle("active",button.dataset.nav===name);  
+});  
+  if(name==="Purchases"){  
+loadPurchases();  
+  }  
+  
+window.scrollTo({top:0,behavior:"smooth"});  
+}  
+  
+function openScreen(name){  
+navigate(name);  
+}  
+  
+/* INVESTMENT DETAILS */  
+function invest(index){  
+const p=packages[index];  
+const details=document.getElementById("investDetails");  
+details.innerHTML="";  
+  
+const heading=document.createElement("h3");  
+heading.textContent=p.name;  
+details.appendChild(heading);  
+  
+const rows=[  
+["Investment Amount",money(p.amount)],  
+["Advertised Daily Projection",money(p.daily)],  
+["Advertised 50-Day Projection",money(p.total)],  
+["Duration","50 Days"]  
+];  
+  
+rows.forEach(item=>{  
+const row=document.createElement("div");  
+row.className="package-detail-row";  
+  
+const label=document.createElement("span");  
+label.textContent=item[0];  
+  
+const value=document.createElement("strong");  
+value.textContent=item[1];  
+  
+row.append(label,value);  
+details.appendChild(row);  
+});  
+  
+const warning=document.createElement("div");  
+warning.className="screen-notice";  
+warning.textContent="These are advertised projections, not guaranteed returns. Verify the business, risks and payment arrangements independently before sending money.";  
+details.appendChild(warning);  
+  
+const button=document.createElement("button");  
+button.className="screen-button";  
+button.textContent="Continue";  
+button.onclick=function(){  
+showToast("Investment processing is not connected. No money has been deducted.");  
+};  
+details.appendChild(button);  
+  
+navigate("Invest");  
+}  
+  
+/* ADD FUNDS */  
+function submitDeposit(){  
+const amount=Number(document.getElementById("depositAmount").value);  
+  
+if(!amount||amount<=0){  
+showToast("Please enter a valid amount.");  
+return;  
+}  
+  
+showToast("Demo only: payment processing is not connected.");  
+}  
+  
+/* WITHDRAW */  
+function submitWithdraw(){  
+const amount=Number(document.getElementById("withdrawAmount").value);  
+const number=document.getElementById("withdrawNumber").value.trim();  
+  
+if(!amount||amount<=0){  
+showToast("Please enter a valid amount.");  
+return;  
+}  
+  
+if(!number){  
+showToast("Please enter your mobile money number.");  
+return;  
+}  
+  
+showToast("Demo only: withdrawal processing is not connected.");  
+}  
+  
+/* REFERRAL */  
+function copyReferral(){  
+const field=document.getElementById("referralLink");  
+  
+if(navigator.clipboard&&window.isSecureContext){  
+navigator.clipboard.writeText(field.value)  
+.then(()=>showToast("Referral text copied."))  
+.catch(()=>showToast("Referral link is not configured yet."));  
+}else{  
+showToast("Referral link is not configured yet.");  
+}  
+}  
+  
+/* TOAST */  
+let toastTimeout;  
+  
+function showToast(message){  
+const toast=document.getElementById("toast");  
+toast.textContent=message;  
+toast.classList.add("show");  
+  
+clearTimeout(toastTimeout);  
+toastTimeout=setTimeout(()=>{  
+toast.classList.remove("show");  
+},2400);  
+}  
+  /* LOGIN AND REGISTRATION FORM CONTROLS */  
+function showLogin() {  
+  document.getElementById("loginForm").style.display = "block";  
+  document.getElementById("registerForm").style.display = "none";  
+  document.getElementById("authMessage").textContent = "";  
+}  
+  
+function showRegister() {  
+  document.getElementById("loginForm").style.display = "none";  
+  document.getElementById("registerForm").style.display = "block";  
+  document.getElementById("authMessage").textContent = "";  
+  
+}  
+    
+renderPackages();  
+</script>  <script>  
+const SUPABASE_URL = "https://axtiufqgusmlbuzdvvce.supabase.co";  
+const SUPABASE_KEY = "sb_publishable_d0R-DFXO0eS9VsdlFX4LTw_Ok3TwHyk";  
+  
+let supabase = null;  
+  
+if (window.supabase && window.supabase.createClient) {  
+  supabase = window.supabase.createClient(  
+    SUPABASE_URL,  
+    SUPABASE_KEY  
+  );  
+}  
+  
+function authMessage(message, error = false) {  
+  const el = document.getElementById("authMessage");  
+  if (!el) return;  
+  el.textContent = message;  
+  el.style.color = error ? "#c62828" : "#176b35";  
+}  
+  
+window.showLogin = function() {  
+  document.getElementById("loginForm").style.display = "block";  
+  document.getElementById("registerForm").style.display = "none";  
+  authMessage("");  
+};  
+  
+window.showRegister = function() {  
+  document.getElementById("loginForm").style.display = "none";  
+  document.getElementById("registerForm").style.display = "block";  
+  authMessage("");  
+};  
+  
+function enterDashboard() {  
+  document.getElementById("authContainer").style.display = "none";  
+  document.getElementById("duvDashboard").style.display = "block";  
+}  
+  
+async function loginWithCredentials(username, password) {  
+  if (!supabase) {  
+    throw new Error("Supabase library unavailable. Refresh the page.");  
+  }  
+  
+  const email = username.toLowerCase() + "@duv.invalid";  
+  
+  const { error } = await supabase.auth.signInWithPassword({  
+    email,  
+    password  
+  });  
+  
+  if (error) throw error;  
+  
+  enterDashboard();  
+  showToast("Welcome to DUV!");  
+}  
+  
+window.duvRegister = async function() {  
+  const username = document.getElementById("regUsername").value.trim().toLowerCase();  
+  const phone = document.getElementById("regPhone").value.trim();  
+  const password = document.getElementById("regPassword").value;  
+  const confirmPassword = document.getElementById("regConfirmPassword").value;  
+  
+  if (!username || !phone || !password || !confirmPassword) {  
+    authMessage("Please fill in all fields.", true);  
+    return;  
+  }  
+  
+  if (password !== confirmPassword) {  
+    authMessage("Passwords do not match.", true);  
+    return;  
+  }  
+  
+  if (password.length < 8) {  
+    authMessage("Password must have at least 8 characters.", true);  
+    return;  
+  }  
+  
+  if (!supabase) {  
+    authMessage("Supabase library unavailable. Refresh the page.", true);  
+    return;  
+  }  
+  
+  authMessage("Connecting to DUV server...");  
+  
+  try {  
+    const response = await fetch(  
+      SUPABASE_URL + "/functions/v1/duv-auth",  
+      {  
+        method: "POST",  
+        headers: {  
+          "Content-Type": "application/json",  
+          "apikey": SUPABASE_KEY,  
+          "Authorization": "Bearer " + SUPABASE_KEY  
+        },  
+        body: JSON.stringify({ username, phone, password })  
+      }  
+    );  
+  
+    const result = await response.json();  
+  
+    if (!response.ok || !result.success) {  
+      throw new Error(result.error || "Server error: " + response.status);  
+    }  
+  
+    authMessage("Account created. Logging in...");  
+    await loginWithCredentials(username, password);  
+  
+  } catch (error) {  
+    authMessage("Registration error: " + error.message, true);  
+  }  
+};  
+  
+window.duvLogin = async function() {  
+  const username = document.getElementById("loginUsername").value.trim();  
+  const password = document.getElementById("loginPassword").value;  
+  
+  if (!username || !password) {  
+    authMessage("Enter username and password.", true);  
+    return;  
+  }  
+  
+  authMessage("Logging in...");  
+  
+  try {  
+    await loginWithCredentials(username, password);  
+  } catch (error) {  
+    authMessage("Login error: " + error.message, true);  
+  }  
+};  
+  
+window.duvLogout = async function() {  
+  if (!supabase) {  
+    authMessage("Supabase did not load.", true);  
+    return;  
+  }  
+  
+  const { error } = await supabase.auth.signOut();  
+  
+  if (error) {  
+    showToast("Could not log out.");  
+    return;  
+  }  
+  
+  document.getElementById("duvDashboard").style.display = "none";  
+  document.getElementById("authContainer").style.display = "block";  
+  showLogin();  
+};  
+  
+async function checkDuvSession() {  
+  if (!supabase) {  
+    authMessage("Supabase library did not load. Refresh and try again.", true);  
+    return;  
+  }  
+  
+  const { data, error } = await supabase.auth.getSession();  
+  
+  if (error) {  
+    authMessage("Could not check your login session.", true);  
+    return;  
+  }  
+  
+  if (data.session) {  
+    enterDashboard();  
+  } else {  
+    document.getElementById("duvDashboard").style.display = "none";  
+    document.getElementById("authContainer").style.display = "block";  
+  }  
+}  
+  
+checkDuvSession();  
+</script>  </body>  
+                                                                                                                                                            </html>
