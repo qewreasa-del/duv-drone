@@ -194,6 +194,37 @@ padding:9px 0;
 border-bottom:1px solid #82b4d6;
 font-weight:700;
 }
+  /* PURCHASES AND SERVICES */
+.purchase-status{
+display:inline-block;
+padding:6px 12px;
+border-radius:20px;
+font-size:12px;
+font-weight:800;
+background:#dceaf3;
+color:#1e3a5f;
+}
+.purchase-row{
+padding:13px 0;
+border-bottom:1px solid #82b4d6;
+}
+.purchase-row h4{
+font-size:16px;
+color:#1e3a5f;
+margin-bottom:8px;
+}
+.purchase-info{
+display:flex;
+justify-content:space-between;
+gap:10px;
+font-size:13px;
+margin:6px 0;
+}
+.telegram-icon{
+font-size:48px;
+text-align:center;
+margin:10px 0;
+  }
 
 </style>
 </head>
@@ -377,6 +408,46 @@ Your transaction history will appear here when connected to the account database
 <div class="screen-notice">Your real account information will appear here after secure login and backend integration.</div>
 </div>
 </section>
+  <!-- PURCHASES SCREEN -->
+<section class="app-screen" id="screen-Purchases">
+<button class="back-button" onclick="navigate('Home')">← Back</button>
+<h2 class="screen-heading">My Purchases</h2>
+
+<div class="screen-card">
+<h3>Purchased Packages</h3>
+<div id="purchasesList">
+<div class="empty-state">
+<div style="font-size:32px">🛒</div>
+No purchases found yet.
+<br>
+Your confirmed drone purchases will appear here.
+</div>
+</div>
+</div>
+</section>
+
+<!-- SERVICES SCREEN -->
+<section class="app-screen" id="screen-Services">
+<button class="back-button" onclick="navigate('Home')">← Back</button>
+<h2 class="screen-heading">Customer Services</h2>
+
+<div class="screen-card">
+<h3>Telegram Support</h3>
+<div class="telegram-icon">✈️</div>
+<p style="text-align:center">
+Need help with your DUV account?
+Contact our support team through Telegram.
+</p>
+
+<button class="screen-button" onclick="openTelegram()">
+Join Telegram Support
+</button>
+
+<div class="screen-notice">
+Telegram support link must be configured before this button can open your support group.
+</div>
+</div>
+</section>
 
 <!-- ADD FUNDS SCREEN -->
 <section class="app-screen" id="screen-deposit">
@@ -421,21 +492,42 @@ Your transaction history will appear here when connected to the account database
 
 <!-- ORIGINAL BOTTOM NAVIGATION -->
 <nav class="bottom-nav">
-<button class="nav-item active" data-nav="Home" onclick="navigate('Home')">
+
+<button class="nav-item" data-nav="Purchases"
+onclick="navigate('Purchases')">
+<span>🛒</span><span>Purchases</span>
+</button>
+
+<button class="nav-item active" data-nav="Home"
+onclick="navigate('Home')">
 <span>⌂</span><span>Home</span>
 </button>
-<button class="nav-item" data-nav="Team" onclick="navigate('Team')">
+
+<button class="nav-item" data-nav="Team"
+onclick="navigate('Team')">
 <span>♧</span><span>Team</span>
 </button>
-<button class="nav-item" data-nav="Drones" onclick="navigate('Drones')">
+
+<button class="nav-item" data-nav="Drones"
+onclick="navigate('Drones')">
 <span>◈</span><span>Drones</span>
 </button>
-<button class="nav-item" data-nav="Statement" onclick="navigate('Statement')">
+
+<button class="nav-item" data-nav="Statement"
+onclick="navigate('Statement')">
 <span>▤</span><span>Statement</span>
 </button>
-<button class="nav-item" data-nav="Profile" onclick="navigate('Profile')">
+
+<button class="nav-item" data-nav="Profile"
+onclick="navigate('Profile')">
 <span>♙</span><span>Profile</span>
 </button>
+
+<button class="nav-item" data-nav="Services"
+onclick="navigate('Services')">
+<span>✈</span><span>Services</span>
+</button>
+
 </nav>
 
 <div id="toast" class="toast"></div>
@@ -638,6 +730,83 @@ spinning=false;
 button.textContent="SPIN NOW";
 updateSpinDisplay();
 }
+  /* PURCHASE HISTORY */
+async function loadPurchases(){
+const list=document.getElementById("purchasesList");
+
+try{
+const response=await fetch("/api/purchases",{
+credentials:"include"
+});
+
+if(!response.ok)throw new Error("Purchases unavailable");
+
+const data=await response.json();
+const purchases=data.purchases||[];
+
+list.innerHTML="";
+
+if(!purchases.length){
+list.innerHTML=`
+<div class="empty-state">
+No purchases found yet.
+</div>`;
+return;
+}
+
+purchases.forEach(p=>{
+const item=document.createElement("div");
+item.className="purchase-row";
+
+const heading=document.createElement("h4");
+heading.textContent=p.packageName||"DUV Drone Package";
+
+const amount=document.createElement("div");
+amount.className="purchase-info";
+amount.innerHTML="<span>Amount:</span>";
+const amountValue=document.createElement("strong");
+amountValue.textContent=money(p.amount);
+amount.appendChild(amountValue);
+
+const date=document.createElement("div");
+date.className="purchase-info";
+date.innerHTML="<span>Purchase Date:</span>";
+const dateValue=document.createElement("strong");
+dateValue.textContent=p.date||"Not available";
+date.appendChild(dateValue);
+
+const status=document.createElement("div");
+status.className="purchase-info";
+status.innerHTML="<span>Status:</span>";
+const badge=document.createElement("span");
+badge.className="purchase-status";
+badge.textContent=p.status||"Pending";
+status.appendChild(badge);
+
+item.append(heading,amount,date,status);
+list.appendChild(item);
+});
+
+}catch(error){
+list.innerHTML=`
+<div class="empty-state">
+Purchase records are not connected yet.
+<br>
+Your confirmed purchases will appear here after database integration.
+</div>`;
+}
+}
+
+/* TELEGRAM SUPPORT */
+const TELEGRAM_LINK="";
+
+function openTelegram(){
+if(!TELEGRAM_LINK){
+showToast("Telegram support link is not configured yet.");
+return;
+}
+window.open(TELEGRAM_LINK,"_blank","noopener");
+  }
 
 
 function renderPackages(){
@@ -667,6 +836,9 @@ if(target)target.classList.add("active");
 document.querySelectorAll(".nav-item").forEach(button=>{
 button.classList.toggle("active",button.dataset.nav===name);
 });
+  if(name==="Purchases"){
+loadPurchases();
+  }
 
 window.scrollTo({top:0,behavior:"smooth"});
 }
