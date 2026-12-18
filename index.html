@@ -449,6 +449,7 @@ Your transaction history will appear here when connected to the account database
 <section class="app-screen" id="screen-Profile">
 <button class="back-button" onclick="navigate('Home')">← Back</button>
 <h2 class="screen-heading">My Profile</h2>
+
 <div class="screen-card">
 <div class="profile-icon">♙</div>
 <h3 style="text-align:center">Account Profile</h3>
@@ -456,7 +457,12 @@ Your transaction history will appear here when connected to the account database
 <p>Phone Number: Not connected</p>
 <p>Account Balance: 0 UGX</p>
 <p>Account Status: Demo</p>
-<div class="screen-notice">Your real account information will appear here after secure login and backend integration.</div>
+
+<div class="screen-notice">
+Your real account information will appear here after secure login and backend integration.
+</div>
+
+<button class="screen-button" onclick="duvLogout()">LOG OUT</button>
 </div>
 </section>
   <!-- PURCHASES SCREEN -->
