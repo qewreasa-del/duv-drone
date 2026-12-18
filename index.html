@@ -974,11 +974,13 @@ function enterDashboard() {
 }
 
 async function loginWithCredentials(username, password) {
-  if (!duvClient)
+  if (!duvClient) {
     throw new Error("Supabase library unavailable. Refresh the page.");
   }
 
   const email = username.toLowerCase() + "@duv.invalid";
+
+  const email = username.toLowerCase() 
 
   const { error } = await duvClient.auth.signInWithPassword({
     email,
@@ -1012,7 +1014,7 @@ window.duvRegister = async function() {
     return;
   }
 
-  if (!supabase) {
+  if (!duvClient) {
     authMessage("Supabase library unavailable. Refresh the page.", true);
     return;
   }
