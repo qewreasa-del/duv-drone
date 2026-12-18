@@ -1031,10 +1031,6 @@ const SUPABASE_URL = "https://axtiufqgusmlbuzdvvce.supabase.co";
 const SUPABASE_KEY = "sb_publishable_d0R-DFXO0eS9VsdlFX4LTw_Ok3TwHyk";
 
 let supabase = null;
-  if (!window.supabase) {
-  authMessage("Supabase library failed to load. Check internet or CDN.", true);
-  throw new Error("Supabase CDN unavailable");
-  }
 
 if (window.supabase && window.supabase.createClient) {
   supabase = window.supabase.createClient(
