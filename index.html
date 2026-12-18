@@ -91,6 +91,110 @@ padding:20px 20px 26px;box-shadow:0 4px 14px rgba(15,35,60,.08)
 .stat-row{font-size:11px}
 .drone-image{height:100px}
 }
+  
+/* DUV TEAM SPIN WHEEL */
+.spin-card{
+background:linear-gradient(145deg,#dceaf3,#a9d1ea);
+border:1.5px solid #82b4d6;
+border-radius:20px;
+padding:18px;
+margin-bottom:16px;
+text-align:center;
+box-shadow:0 4px 12px rgba(20,60,100,.08);
+}
+.spin-wheel-wrap{
+width:270px;
+max-width:100%;
+aspect-ratio:1;
+margin:20px auto;
+position:relative;
+}
+.spin-wheel{
+width:100%;
+height:100%;
+border-radius:50%;
+border:7px solid white;
+background:conic-gradient(
+#e9b83f 0deg 60deg,
+#3989d8 60deg 120deg,
+#e9b83f 120deg 180deg,
+#3989d8 180deg 240deg,
+#e9b83f 240deg 300deg,
+#3989d8 300deg 360deg
+);
+box-shadow:0 5px 18px rgba(0,0,0,.2);
+position:relative;
+transition:transform 5s cubic-bezier(.12,.75,.15,1);
+}
+.spin-wheel span{
+position:absolute;
+font-weight:900;
+font-size:15px;
+color:#102c4b;
+}
+.spin-pointer{
+position:absolute;
+top:-12px;
+left:50%;
+transform:translateX(-50%);
+z-index:5;
+color:#e53935;
+font-size:32px;
+}
+.spin-center{
+position:absolute;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+width:58px;
+height:58px;
+background:white;
+border:4px solid #1f2b3d;
+border-radius:50%;
+z-index:3;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:900;
+}
+.spin-button{
+width:100%;
+background:#1f2b3d;
+color:white;
+border:0;
+border-radius:25px;
+padding:14px;
+font-size:17px;
+font-weight:800;
+margin-top:12px;
+}
+.spin-button:disabled{
+opacity:.5;
+}
+.spin-count{
+font-size:25px;
+font-weight:900;
+color:#1e3a5f;
+}
+.spin-result{
+font-size:18px;
+font-weight:800;
+color:#1e3a5f;
+margin-top:12px;
+}
+.spin-history{
+text-align:left;
+font-size:13px;
+line-height:1.8;
+}
+.spin-label{
+display:flex;
+justify-content:space-between;
+padding:9px 0;
+border-bottom:1px solid #82b4d6;
+font-weight:700;
+}
+
 </style>
 </head>
 
@@ -155,27 +259,86 @@ Welcome to DUV Drone Utility Ventures. Explore our AI drone technology packages.
 <div class="cards-list" id="cardsList"></div>
 </div>
 
+
 <!-- TEAM SCREEN -->
 <section class="app-screen" id="screen-Team">
 <button class="back-button" onclick="navigate('Home')">← Back</button>
+
 <h2 class="screen-heading">My Team</h2>
 
 <div class="screen-card">
 <h3>Team Overview</h3>
-<p>Total Members: 0</p>
-<p>Active Members: 0</p>
-<p>Team Rewards: 0 UGX</p>
+<p>Total Members: <strong id="teamMembers">0</strong></p>
+<p>Active Members: <strong id="activeMembers">0</strong></p>
+<p>Team Rewards: <strong id="teamRewards">0 UGX</strong></p>
 </div>
 
 <div class="screen-card">
 <h3>Invite Friends</h3>
-<p>Your referral information will appear here when your account is connected.</p>
+<p>Invite friends to DUV. When a referred friend completes a verified package purchase, you receive a spin.</p>
+
 <label class="screen-label">Referral Link</label>
-<input class="screen-input" id="referralLink" value="Referral link not configured" readonly>
-<button class="screen-button" onclick="copyReferral()">Copy Referral Link</button>
-<div class="screen-notice">Referral tracking is not connected yet. No referral rewards are being recorded by this demonstration page.</div>
+<input class="screen-input" id="referralLink"
+value="Referral link not configured" readonly>
+
+<button class="screen-button" onclick="copyReferral()">
+Copy Referral Link
+</button>
+</div>
+
+<div class="spin-card">
+<h3>🎡 DUV Lucky Spin</h3>
+<p>Earn spins when your invited friends complete qualifying purchases.</p>
+
+<p style="margin-top:12px">Available Spins</p>
+<div class="spin-count" id="spinCount">0</div>
+
+<div class="spin-wheel-wrap">
+<div class="spin-pointer">▼</div>
+<div class="spin-wheel" id="spinWheel">
+<span style="top:12%;left:65%">1K</span>
+<span style="top:43%;right:5%">2K</span>
+<span style="bottom:17%;right:17%">3K</span>
+<span style="bottom:12%;left:32%">4K</span>
+<span style="top:43%;left:5%">5K</span>
+<span style="top:12%;left:22%">10K</span>
+</div>
+<div class="spin-center">DUV</div>
+</div>
+
+<button class="spin-button" id="spinButton"
+onclick="spinWheel()" disabled>
+SPIN NOW
+</button>
+
+<div class="spin-result" id="spinResult">
+No spins available yet.
+</div>
+
+<div class="screen-notice">
+Spins are credited only after a referred friend's purchase has been verified. Rewards must also be confirmed by the DUV server.
+</div>
+</div>
+
+<div class="screen-card">
+<h3>Purchase Spin Rewards</h3>
+
+<div class="spin-label"><span>3,000 UGX purchase</span><strong>1,000 UGX</strong></div>
+<div class="spin-label"><span>5,000 UGX purchase</span><strong>2,000 UGX</strong></div>
+<div class="spin-label"><span>10,000 UGX purchase</span><strong>3,000 UGX</strong></div>
+<div class="spin-label"><span>20,000 UGX purchase</span><strong>4,000 UGX</strong></div>
+<div class="spin-label"><span>30,000 UGX purchase</span><strong>5,000 UGX</strong></div>
+<div class="spin-label"><span>50,000 UGX purchase</span><strong>10,000 UGX</strong></div>
+</div>
+
+<div class="screen-card">
+<h3>Spin History</h3>
+<div id="spinHistory" class="spin-history">
+No spin history yet.
+</div>
 </div>
 </section>
+
 
 <!-- DRONES SCREEN -->
 <section class="app-screen" id="screen-Drones">
@@ -355,6 +518,127 @@ button.addEventListener("click",()=>invest(index));
 card.append(title,body,button);
 return card;
 }
+  
+/* DUV SECURE SPIN SYSTEM */
+
+let availableSpins = 0;
+let spinning = false;
+let wheelRotation = 0;
+
+function updateSpinDisplay(){
+document.getElementById("spinCount").textContent=availableSpins;
+document.getElementById("spinButton").disabled=
+availableSpins<=0 || spinning;
+}
+
+/*
+The server must verify referral purchases and
+return the number of available spins.
+*/
+async function loadTeamSpinData(){
+try{
+const response=await fetch("/api/team/spins",{
+credentials:"include"
+});
+
+if(!response.ok)throw new Error("Server unavailable");
+
+const data=await response.json();
+
+availableSpins=Number(data.availableSpins)||0;
+
+document.getElementById("teamMembers").textContent=
+data.totalMembers??0;
+
+document.getElementById("activeMembers").textContent=
+data.activeMembers??0;
+
+document.getElementById("teamRewards").textContent=
+money(data.teamRewards||0);
+
+updateSpinDisplay();
+}catch(error){
+availableSpins=0;
+updateSpinDisplay();
+}
+}
+
+async function spinWheel(){
+if(spinning || availableSpins<=0)return;
+
+spinning=true;
+updateSpinDisplay();
+
+const button=document.getElementById("spinButton");
+const result=document.getElementById("spinResult");
+
+button.textContent="SPINNING...";
+result.textContent="Checking your spin...";
+
+try{
+/* Server consumes one verified spin and selects reward */
+const response=await fetch("/api/team/spin",{
+method:"POST",
+credentials:"include",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({})
+});
+
+if(!response.ok)throw new Error("Spin could not be verified");
+
+const data=await response.json();
+
+if(!Number.isFinite(Number(data.reward)) ||
+Number(data.reward)<=0){
+throw new Error("Invalid reward response");
+}
+
+const rewards=[1000,2000,3000,4000,5000,10000];
+const reward=Number(data.reward);
+
+if(!rewards.includes(reward)){
+throw new Error("Invalid reward");
+}
+
+const index=rewards.indexOf(reward);
+const segment=360/6;
+const target=360-index*segment-segment/2;
+
+wheelRotation+=1800+target;
+document.getElementById("spinWheel").style.transform=
+`rotate(${wheelRotation}deg)`;
+
+await new Promise(resolve=>setTimeout(resolve,5100));
+
+result.textContent="You won "+money(reward)+"!";
+
+availableSpins=Math.max(0,availableSpins-1);
+updateSpinDisplay();
+
+const history=document.getElementById("spinHistory");
+
+if(history.textContent==="No spin history yet."){
+history.textContent="";
+}
+
+const entry=document.createElement("div");
+entry.className="spin-label";
+entry.innerHTML="<span>Spin reward</span>";
+const value=document.createElement("strong");
+value.textContent=money(reward);
+entry.appendChild(value);
+history.prepend(entry);
+
+}catch(error){
+result.textContent="Spin unavailable. Please try again.";
+await loadTeamSpinData();
+}
+
+spinning=false;
+button.textContent="SPIN NOW";
+updateSpinDisplay();
+}
+
 
 function renderPackages(){
 const home=document.getElementById("cardsList");
