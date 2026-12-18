@@ -1007,6 +1007,18 @@ toastTimeout=setTimeout(()=>{
 toast.classList.remove("show");
 },2400);
 }
+  /* LOGIN AND REGISTRATION FORM CONTROLS */
+function showLogin() {
+  document.getElementById("loginForm").style.display = "block";
+  document.getElementById("registerForm").style.display = "none";
+  document.getElementById("authMessage").textContent = "";
+}
+
+function showRegister() {
+  document.getElementById("loginForm").style.display = "none";
+  document.getElementById("registerForm").style.display = "block";
+  document.getElementById("authMessage").textContent = "";
+}
 
 
 renderPackages();
