@@ -308,11 +308,46 @@ nav button.active{color:#0876d1;font-weight:bold}
 // DUV FRONTEND STARTER
 // Connect a secure backend before accepting real transactions.
 
+
 const packages = [
- {name:"Scout Drone",power:"Entry Level",price:null,daily:null,total:null,days:null,icon:"🛸"},
- {name:"Survey Drone",power:"Professional",price:null,daily:null,total:null,days:null,icon:"🚁"},
- {name:"Cargo Drone",power:"Advanced",price:null,daily:null,total:null,days:null,icon:"🚀"}
+ {
+  name:"Scout Drone",
+  power:"Entry Level",
+  price:10000,
+  daily:7500,
+  total:375000,
+  days:50,
+  image:"https://crowmediapro.com/images/misc/drone.png"
+ },
+ {
+  name:"Survey Drone",
+  power:"Standard",
+  price:20000,
+  daily:15000,
+  total:750000,
+  days:50,
+  image:"https://media.ceros.com/carter/images/2024/01/16/c05aa0bca0ff6d8526b21316f0145f65/8-m300-and-p1-camera.jpg"
+ },
+ {
+  name:"Professional Drone",
+  power:"Professional",
+  price:50000,
+  daily:20000,
+  total:1000000,
+  days:50,
+  image:"https://www-cdn.djiits.com/cms/uploads/12facc89c52d82f403e604207fa83fe1%40770%2A462.jpg"
+ },
+ {
+  name:"Cargo Drone",
+  power:"Advanced",
+  price:100000,
+  daily:40000,
+  total:2000000,
+  days:50,
+  image:"https://i0.wp.com/www.spectordrones.com/wp-content/uploads/2025/02/flycart30b.png?fit=600%2C604&ssl=1"
+ }
 ];
+
 
 function money(value){
  return value === null ? "To be configured" :
