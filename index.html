@@ -268,7 +268,7 @@ margin:10px 0;
       <label class="screen-label">Confirm Password</label>
       <input class="screen-input" id="regConfirmPassword" type="password" autocomplete="new-password" placeholder="Repeat password">
 
-      <button class="screen-button" onclick="alert('CREATE BUTTON WORKS'); duvRegister()">CREATE ACCOUNT</button>
+      <button class="screen-button" onclick="duvRegister()">CREATE ACCOUNT</button>
 
       <p style="text-align:center;margin-top:18px;">
         Already registered?
@@ -1078,6 +1078,7 @@ async function loginWithCredentials(username, password) {
   showToast("Welcome to DUV!");
 }
 
+
 async function duvRegister() {
   const username = document.getElementById("regUsername").value.trim().toLowerCase();
   const phone = document.getElementById("regPhone").value.trim();
@@ -1085,18 +1086,21 @@ async function duvRegister() {
   const confirmPassword = document.getElementById("regConfirmPassword").value;
 
   if (!username || !phone || !password || !confirmPassword) {
-    return authMessage("Please fill in all fields.", true);
+    authMessage("Please fill in all fields.", true);
+    return;
   }
 
   if (password !== confirmPassword) {
-    return authMessage("Passwords do not match.", true);
+    authMessage("Passwords do not match.", true);
+    return;
   }
 
   if (password.length < 8) {
-    return authMessage("Password must have at least 8 characters.", true);
+    authMessage("Password must have at least 8 characters.", true);
+    return;
   }
 
-  authMessage("Creating account...");
+  authMessage("Connecting to DUV server...");
 
   try {
     const response = await fetch(
@@ -1115,16 +1119,17 @@ async function duvRegister() {
     const result = await response.json();
 
     if (!response.ok || !result.success) {
-      throw new Error(result.error || "Registration failed.");
+      throw new Error(result.error || "Server error: " + response.status);
     }
 
     authMessage("Account created. Logging in...");
     await loginWithCredentials(username, password);
 
   } catch (error) {
-    authMessage(error.message || "Registration failed.", true);
+    authMessage("Registration error: " + error.message, true);
   }
 }
+
 
 async function duvLogin() {
   const username = document.getElementById("loginUsername").value.trim();
