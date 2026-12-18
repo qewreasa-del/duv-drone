@@ -937,6 +937,7 @@ const SUPABASE_KEY = "sb_publishable_d0R-DFXO0eS9VsdlFX4LTw_Ok3TwHyk";
   
 let supabase = null;  
   alert("SECOND SCRIPT IS RUNNING");
+  alert("Supabase loaded: " + !!window.supabase);
   
 if (window.supabase && window.supabase.createClient) {  
   supabase = window.supabase.createClient(  
