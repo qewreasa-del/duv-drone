@@ -1031,10 +1031,14 @@ renderPackages();
 const SUPABASE_URL = "https://axtiufqgusmlbuzdvvce.supabase.co";
 const SUPABASE_KEY = "sb_publishable_d0R-DFXO0eS9VsdlFX4LTw_Ok3TwHyk";
 
-const supabase = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+let supabase = null;
+
+if (window.supabase && window.supabase.createClient) {
+  supabase = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+}
 
 function authMessage(message, error = false) {
   const el = document.getElementById("authMessage");
