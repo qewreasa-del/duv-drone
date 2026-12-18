@@ -372,7 +372,11 @@ function renderPackages(){
  container.innerHTML=packages.map((p,i)=>`
   <div class="package">
    <h2>${p.name}</h2>
-   <div class="drone">${p.icon}</div>
+   
+<div class="drone">
+ <img src="${p.image}" alt="${p.name}" loading="lazy">
+</div>
+
    <div class="details">
     <div><span>Category:</span><strong>${p.power}</strong></div>
     <div><span>Amount:</span><strong>${money(p.price)}</strong></div>
