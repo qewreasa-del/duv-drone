@@ -490,15 +490,12 @@ onclick="navigate('Services')">
 
 </nav>  <div id="toast" class="toast"></div>  
 </div>  
-  <script>
-document.body.insertAdjacentHTML("afterbegin",
-'<div style="position:fixed;top:0;left:0;right:0;z-index:99999;background:white;color:black;padding:12px;text-align:center">DUV JAVASCRIPT IS RUNNING</div>');
-  </script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>  <script>  
-    <script>
-alert("SUPABASE STATUS: " + typeof window.supabase);
-</script>
-  <script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+alert("SUPABASE CDN CHECK: " + typeof window.supabase);
+
+const packages = [
     
 alert("SUPABASE LOADED: " + !!window.supabase);
   
