@@ -1362,8 +1362,8 @@ async function submitDeposit() {
 }
 
 
-  
-/* WITHDRAW */  
+
+/* WITHDRAW */
 async function submitWithdraw() {
   const amount = Number(
     document.getElementById("withdrawAmount").value
@@ -1371,6 +1371,9 @@ async function submitWithdraw() {
 
   const number = document
     .getElementById("withdrawNumber").value.trim();
+
+  const accountName = document
+    .getElementById("withdrawAccountName").value.trim();
 
   if (!Number.isSafeInteger(amount) || amount <= 0) {
     showToast("Enter a valid withdrawal amount.");
@@ -1382,11 +1385,17 @@ async function submitWithdraw() {
     return;
   }
 
+  if (!accountName) {
+    showToast("Enter the mobile money account holder's name.");
+    return;
+  }
+
   const { data, error } = await duvClient.rpc(
     "submit_duv_withdrawal",
     {
       p_amount_ugx: amount,
-      p_payment_number: number
+      p_payment_number: number,
+      p_account_name: accountName
     }
   );
 
@@ -1398,12 +1407,16 @@ async function submitWithdraw() {
 
   document.getElementById("withdrawAmount").value = "";
   document.getElementById("withdrawNumber").value = "";
+  document.getElementById("withdrawAccountName").value = "";
 
-  await loadWalletBalance();
+  const { data: userData } = await duvClient.auth.getUser();
 
-  showToast("Withdrawal submitted. Amount deducted. Waiting for admin approval.");
-}
+  if (userData?.user) {
+    await loadWalletBalance(userData.user.id);
+  }
 
+  showToast("Withdrawal submitted. Waiting for admin approval.");
+      }
 /* REFERRAL */
 async function copyReferral() {
   const field = document.getElementById("referralLink");
