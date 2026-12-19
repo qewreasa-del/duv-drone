@@ -1480,6 +1480,7 @@ async function loadAdminAccounts() {
 
 
 window.loadAdminDeposits = async function() {
+  alert("Loading deposits...");
   await loadAdminQueue(
     "deposit_requests",
     "Pending Deposits",
@@ -1488,6 +1489,7 @@ window.loadAdminDeposits = async function() {
 };
 
 window.loadAdminWithdrawals = async function() {
+  alert("Loading withdrawals...");
   await loadAdminQueue(
     "withdrawal_requests",
     "Pending Withdrawals",
