@@ -287,6 +287,10 @@ margin:10px 0;
 
   <label class="screen-label">Confirm Password</label>  
   <input class="screen-input" id="regConfirmPassword" type="password" autocomplete="new-password" placeholder="Repeat password">  
+  
+<label class="screen-label">Referral Code (Optional)</label>
+<input class="screen-input" id="regReferralCode" type="text" placeholder="Enter referral code">
+
 
   <button type="button" class="screen-button" onclick="window.duvRegister()">CREATE ACCOUNT</button>
 
@@ -1078,18 +1082,44 @@ async function submitWithdraw() {
 
   showToast("Withdrawal submitted. Amount deducted. Waiting for admin approval.");
 }
-/* REFERRAL */  
-function copyReferral(){  
-const field=document.getElementById("referralLink");  
-  
-if(navigator.clipboard&&window.isSecureContext){  
-navigator.clipboard.writeText(field.value)  
-.then(()=>showToast("Referral text copied."))  
-.catch(()=>showToast("Referral link is not configured yet."));  
-}else{  
-showToast("Referral link is not configured yet.");  
-}  
-}  
+
+/* REFERRAL */
+async function copyReferral() {
+  const field = document.getElementById("referralLink");
+
+  try {
+    const { data: { user }, error: userError } =
+      await duvClient.auth.getUser();
+
+    if (userError || !user) {
+      showToast("Please log in first.");
+      return;
+    }
+
+    const { data: profile, error } = await duvClient
+      .from("profiles")
+      .select("referral_code")
+      .eq("id", user.id)
+      .single();
+
+    if (error || !profile || !profile.referral_code) {
+      showToast("Referral code not found.");
+      return;
+    }
+
+    const link = window.location.origin +
+      window.location.pathname +
+      "?ref=" + encodeURIComponent(profile.referral_code);
+
+    field.value = link;
+
+    await navigator.clipboard.writeText(link);
+    showToast("Referral link copied!");
+  } catch (error) {
+    showToast("Could not copy referral link.");
+  }
+}
+
   
 /* TOAST */  
 let toastTimeout;  
