@@ -1507,6 +1507,9 @@ async function loadAdminAccounts() {
 
 
 window.loadAdminDeposits = async function() {
+  alert("LOADING DEPOSITS FUNCTION STARTED");
+
+
   await loadAdminQueue(
     "deposit_requests",
     "Pending Deposits",
