@@ -635,21 +635,27 @@ Telegram support link must be configured before this button can open your suppor
     </div>
 
     <!-- WITHDRAWAL PAGE 2 -->
-    <div class="step-page" id="withdrawStep2">
-      <div class="step-number">PAGE 2 OF 3</div>
-      <h3>Mobile Money Details</h3>
+<div class="step-page" id="withdrawStep2">
+  <div class="step-number">PAGE 2 OF 3</div>
+  <h3>Mobile Money Details</h3>
 
-      <label class="screen-label">Mobile Money Number</label>
-      <input class="screen-input" type="tel"
-        id="withdrawNumber" placeholder="Enter your phone number">
+  <label class="screen-label">Mobile Money Number</label>
+  <input class="screen-input" type="tel"
+    id="withdrawNumber"
+    placeholder="Enter your phone number">
 
-      <div class="step-actions">
-        <button class="step-back"
-          onclick="nextWithdrawStep(1)">← BACK</button>
-        <button class="screen-button"
-          onclick="nextWithdrawStep(3)">CONTINUE →</button>
-      </div>
-    </div>
+  <label class="screen-label">Account Holder's Name</label>
+  <input class="screen-input" type="text"
+    id="withdrawAccountName"
+    placeholder="Enter the registered account name">
+
+  <div class="step-actions">
+    <button class="step-back"
+      onclick="nextWithdrawStep(1)">← BACK</button>
+    <button class="screen-button"
+      onclick="nextWithdrawStep(3)">CONTINUE →</button>
+  </div>
+</div>
 
     <!-- WITHDRAWAL PAGE 3 -->
     <div class="step-page" id="withdrawStep3">
