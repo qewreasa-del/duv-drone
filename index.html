@@ -515,7 +515,9 @@ onclick="navigate('Profile')">
 onclick="navigate('Services')">
 <span>✈</span><span>Services</span>
 </button>
+
   <button class="nav-item" id="adminButton"
+        data-nav="admin"
         style="display:none;"
         onclick="openAdminDashboard()">
   <span>⚙</span>
@@ -819,28 +821,27 @@ drones.appendChild(createPackageCard(p,index));
 }  
   
 /* SCREEN NAVIGATION */  
-function navigate(name){  
-document.getElementById("homeContent").style.display=  
-(name==="Home")?"block":"none";  
-  
-document.querySelectorAll(".app-screen").forEach(screen=>{  
-screen.classList.remove("active");  
-});  
-  
-if(name!=="Home"){  
-const target=document.getElementById("screen-"+name);  
-if(target)target.classList.add("active");  
-}  
-  
-document.querySelectorAll(".nav-item").forEach(button=>{  
-button.classList.toggle("active",button.dataset.nav===name);  
-});  
-  if(name==="Purchases"){  
-loadPurchases();  
-  }  
-  
-window.scrollTo({top:0,behavior:"smooth"});  
-}  
+function navigate(name) {
+  document.getElementById("homeContent").style.display =
+    name === "Home" ? "block" : "none";
+
+  document.querySelectorAll(".app-screen").forEach(screen => {
+    screen.classList.remove("active");
+  });
+
+  if (name !== "Home") {
+    const target = document.getElementById("screen-" + name);
+    if (target) target.classList.add("active");
+  }
+
+  document.querySelectorAll(".nav-item").forEach(button => {
+    button.classList.toggle("active", button.dataset.nav === name);
+  });
+
+  if (name === "Purchases") loadPurchases();
+
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
   
 function openScreen(name){  
 navigate(name);  
