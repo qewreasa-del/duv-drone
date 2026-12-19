@@ -406,12 +406,9 @@ No spin history yet.
 <h2 class="screen-heading">Statement</h2>  
 <div class="screen-card">  
 <h3>Transaction History</h3>  
-<div class="empty-state">  
-<div style="font-size:32px">▤</div>  
-No transactions to display yet.  
-<br>  
-Your transaction history will appear here when connected to the account database.  
-</div>  
+<div id="transactionHistory" class="empty-state">
+  Loading transactions...
+</div> 
 </div>  
 </section>  <!-- PROFILE SCREEN -->  <section class="app-screen" id="screen-Profile">  
 <button class="back-button" onclick="navigate('Home')">← Back</button>  
@@ -906,6 +903,7 @@ function navigate(name) {
   });
 
   if (name === "Purchases") loadPurchases();
+  if (name === "Statement") loadTransactionHistory();
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -1699,6 +1697,44 @@ async function loadAdminAccounts() {
     container.appendChild(card);
   });
 }
+  async function loadTransactionHistory() {
+  const container = document.getElementById("transactionHistory");
+  if (!container) return;
+
+  container.innerHTML = "Loading transactions...";
+
+  const { data: { user } } = await duvClient.auth.getUser();
+
+  if (!user) {
+    container.innerHTML = "Please log in to view transactions.";
+    return;
+  }
+
+  const { data, error } = await duvClient
+    .from("wallet_transactions")
+    .select("amount_ugx, transaction_type, description, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.innerHTML = "Unable to load transactions: " + error.message;
+    return;
+  }
+
+  if (!data || data.length === 0) {
+    container.innerHTML = "No transactions yet.";
+    return;
+  }
+
+  container.innerHTML = data.map(tx => `
+    <div class="transaction-item" style="padding:12px;border-bottom:1px solid #ddd;text-align:left">
+      <strong>${tx.transaction_type || "Transaction"}</strong>
+      <p>${tx.description || ""}</p>
+      <strong>${Number(tx.amount_ugx).toLocaleString()} UGX</strong>
+      <small style="display:block">${new Date(tx.created_at).toLocaleString()}</small>
+    </div>
+  `).join("");
+  }
 
 
 renderPackages();
