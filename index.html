@@ -254,6 +254,68 @@ text-align:center;
 margin:10px 0;  
   }  
   
+  
+/* THREE-PAGE DEPOSIT AND WITHDRAWAL DESIGN */
+.step-progress {
+  display: flex;
+  gap: 7px;
+  margin: 15px 0 22px;
+}
+
+.step-progress span {
+  flex: 1;
+  height: 6px;
+  background: #d1dfeb;
+  border-radius: 10px;
+}
+
+.step-progress span.active {
+  background: #23865b;
+}
+
+.step-number {
+  color: #315b80;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.step-page {
+  display: none;
+}
+
+.step-page.active {
+  display: block;
+}
+
+.step-summary {
+  background: #fff;
+  border: 1px solid #82b4d6;
+  border-radius: 12px;
+  padding: 15px;
+  margin: 15px 0;
+  line-height: 1.9;
+}
+
+.step-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.step-actions button {
+  flex: 1;
+}
+
+.step-back {
+  background: #5d9ce6;
+  color: white;
+  border: 0;
+  border-radius: 25px;
+  padding: 13px;
+  margin-top: 14px;
+  font-weight: 700;
+}
+
 </style>  </head>  <body>  <div id="authContainer" style="width:100%;max-width:480px;padding:25px 18px;margin:auto;">  
   <div class="screen-card">  
     <h2 style="text-align:center;color:#1e3a5f;font-size:28px;">DUV</h2>  
@@ -477,35 +539,145 @@ Join Telegram Support
 Telegram support link must be configured before this button can open your support group.  
 </div>  
 </div>  
-</section>  <!-- ADD FUNDS SCREEN -->  <section class="app-screen" id="screen-deposit">  
-<button class="back-button" onclick="navigate('Home')">← Back</button>  
-<h2 class="screen-heading">Add Funds</h2>  
-<div class="screen-card">  
-<h3>Deposit Request</h3>  
-<label class="screen-label">Amount (UGX)</label>  
-<input class="screen-input" type="number" id="depositAmount" min="1" placeholder="Enter amount">  <label class="screen-label">Payment Reference</label>
-<input class="screen-input" type="text" id="depositReference" placeholder="Enter payment reference (optional)">
+</section>  
+  
+<!-- THREE-PAGE DEPOSIT SCREEN -->
+<section class="app-screen" id="screen-deposit">
+  <button class="back-button" onclick="navigate('Home')">← Back</button>
+  <h2 class="screen-heading">Add Funds</h2>
 
-<button class="screen-button" onclick="submitDeposit()">Submit Deposit Request</button>
+  <div class="screen-card">
+    <div class="step-progress" id="depositProgress">
+      <span class="active"></span><span></span><span></span>
+    </div>
 
-<div class="screen-notice">
-  Submit your deposit details for admin review.
-  Your wallet will only be credited after approval.
-</div> 
-</div>
-</section>  <!-- WITHDRAW SCREEN -->  <section class="app-screen" id="screen-withdraw">  
-<button class="back-button" onclick="navigate('Home')">← Back</button>  
-<h2 class="screen-heading">Withdraw Funds</h2>  
-<div class="screen-card">  
-<h3>Withdrawal Request</h3>  
-<label class="screen-label">Amount (UGX)</label>  
-<input class="screen-input" type="number" id="withdrawAmount" min="1" placeholder="Enter amount">  <label class="screen-label">Mobile Money Number</label>
-<input class="screen-input" type="tel" id="withdrawNumber" placeholder="Enter mobile money number">
+    <!-- DEPOSIT PAGE 1 -->
+    <div class="step-page active" id="depositStep1">
+      <div class="step-number">PAGE 1 OF 3</div>
+      <h3>Enter Deposit Amount</h3>
+      <label class="screen-label">Amount (UGX)</label>
+      <input class="screen-input" type="number"
+        id="depositAmount" min="1" placeholder="Enter amount">
 
-<button class="screen-button" onclick="submitWithdraw()">Submit Withdrawal Request</button>
-<div class="screen-notice">
-  Submit your withdrawal details for admin review.
-  Your wallet will only be debited after approval.
+      <button class="screen-button"
+        onclick="nextDepositStep(2)">CONTINUE →</button>
+    </div>
+
+    <!-- DEPOSIT PAGE 2 -->
+    <div class="step-page" id="depositStep2">
+      <div class="step-number">PAGE 2 OF 3</div>
+      <h3>Payment Instructions</h3>
+
+      <div class="step-summary">
+        <strong>Deposit amount</strong>
+        <p id="depositAmountPreview">0 UGX</p>
+        <p>Use the official DUV payment instructions supplied by the administrator.</p>
+      </div>
+
+      <div class="screen-notice">
+        Make your payment first. Keep the mobile money transaction message
+        so you can enter its reference on the next page.
+      </div>
+
+      <div class="step-actions">
+        <button class="step-back"
+          onclick="nextDepositStep(1)">← BACK</button>
+        <button class="screen-button"
+          onclick="nextDepositStep(3)">I HAVE PAID →</button>
+      </div>
+    </div>
+
+    <!-- DEPOSIT PAGE 3 -->
+    <div class="step-page" id="depositStep3">
+      <div class="step-number">PAGE 3 OF 3</div>
+      <h3>Confirm Your Deposit</h3>
+
+      <label class="screen-label">Mobile Money Transaction Reference</label>
+      <input class="screen-input" type="text"
+        id="depositReference" placeholder="Enter transaction ID">
+
+      <div class="screen-notice">
+        Submit your request for admin verification.
+        Your wallet is credited only after approval.
+      </div>
+
+      <div class="step-actions">
+        <button class="step-back"
+          onclick="nextDepositStep(2)">← BACK</button>
+        <button class="screen-button"
+          onclick="submitDeposit()">SUBMIT DEPOSIT</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- THREE-PAGE WITHDRAWAL SCREEN -->
+<section class="app-screen" id="screen-withdraw">
+  <button class="back-button" onclick="navigate('Home')">← Back</button>
+  <h2 class="screen-heading">Withdraw Funds</h2>
+
+  <div class="screen-card">
+    <div class="step-progress" id="withdrawProgress">
+      <span class="active"></span><span></span><span></span>
+    </div>
+
+    <!-- WITHDRAWAL PAGE 1 -->
+    <div class="step-page active" id="withdrawStep1">
+      <div class="step-number">PAGE 1 OF 3</div>
+      <h3>Withdrawal Amount</h3>
+
+      <label class="screen-label">Amount (UGX)</label>
+      <input class="screen-input" type="number"
+        id="withdrawAmount" min="1" placeholder="Enter amount">
+
+      <button class="screen-button"
+        onclick="nextWithdrawStep(2)">CONTINUE →</button>
+    </div>
+
+    <!-- WITHDRAWAL PAGE 2 -->
+    <div class="step-page" id="withdrawStep2">
+      <div class="step-number">PAGE 2 OF 3</div>
+      <h3>Mobile Money Details</h3>
+
+      <label class="screen-label">Mobile Money Number</label>
+      <input class="screen-input" type="tel"
+        id="withdrawNumber" placeholder="Enter your phone number">
+
+      <div class="step-actions">
+        <button class="step-back"
+          onclick="nextWithdrawStep(1)">← BACK</button>
+        <button class="screen-button"
+          onclick="nextWithdrawStep(3)">CONTINUE →</button>
+      </div>
+    </div>
+
+    <!-- WITHDRAWAL PAGE 3 -->
+    <div class="step-page" id="withdrawStep3">
+      <div class="step-number">PAGE 3 OF 3</div>
+      <h3>Review Withdrawal</h3>
+
+      <div class="step-summary">
+        <p>Withdrawal amount:</p>
+        <strong id="withdrawReviewAmount">0 UGX</strong>
+        <p>Mobile Money Number:</p>
+        <strong id="withdrawReviewNumber">Not entered</strong>
+      </div>
+
+      <div class="screen-notice">
+        Check your details carefully. Your withdrawal request
+        will be processed according to DUV approval procedures.
+      </div>
+
+      <div class="step-actions">
+        <button class="step-back"
+          onclick="nextWithdrawStep(2)">← BACK</button>
+        <button class="screen-button"
+          onclick="submitWithdraw()">SUBMIT WITHDRAWAL</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 
 </div>  
 </section>  <!-- INVESTMENT DETAILS SCREEN -->  <section class="app-screen" id="screen-Invest">  
@@ -1073,6 +1245,70 @@ navigate("Invest");
 }
   
 /* ADD FUNDS */  
+  
+function showDepositStep(step) {
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById("depositStep" + i)
+      .classList.toggle("active", i === step);
+
+    document.querySelector("#depositProgress")
+      .children[i - 1].classList.toggle("active", i <= step);
+  }
+}
+
+function nextDepositStep(step) {
+  const amount = Number(
+    document.getElementById("depositAmount").value
+  );
+
+  if (step >= 2 && (!Number.isSafeInteger(amount) || amount <= 0)) {
+    showToast("Please enter a valid deposit amount.");
+    return;
+  }
+
+  document.getElementById("depositAmountPreview").textContent =
+    money(amount);
+
+  showDepositStep(step);
+}
+
+function showWithdrawStep(step) {
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById("withdrawStep" + i)
+      .classList.toggle("active", i === step);
+
+    document.querySelector("#withdrawProgress")
+      .children[i - 1].classList.toggle("active", i <= step);
+  }
+}
+
+function nextWithdrawStep(step) {
+  const amount = Number(
+    document.getElementById("withdrawAmount").value
+  );
+
+  const number = document.getElementById("withdrawNumber")
+    .value.trim();
+
+  if (step >= 2 && (!Number.isSafeInteger(amount) || amount <= 0)) {
+    showToast("Enter a valid withdrawal amount.");
+    return;
+  }
+
+  if (step === 3 && !number) {
+    showToast("Enter your mobile money number.");
+    return;
+  }
+
+  document.getElementById("withdrawReviewAmount").textContent =
+    money(amount);
+
+  document.getElementById("withdrawReviewNumber").textContent =
+    number || "Not entered";
+
+  showWithdrawStep(step);
+}
+
 
 
 async function submitDeposit() {
