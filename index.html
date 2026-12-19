@@ -1507,13 +1507,10 @@ async function loadAdminQueue(table, title, paymentField) {
 
   try {
     const { data, error } = await duvClient
-  .from(table)
-  .select("id, user_id, amount_ugx, " + paymentField + ", status, created_at")
-  .eq("status", "pending")
-  .order("created_at", { ascending: false });
-
-alert("QUERY FINISHED: " + (error ? error.message : "SUCCESS"));
-    alert("ROWS FOUND: " + (data ? data.length : "NULL"));
+      .from(table)
+      .select("id, user_id, amount_ugx, " + paymentField + ", status, created_at")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false });
 
     if (error) throw error;
 
@@ -1542,6 +1539,15 @@ alert("QUERY FINISHED: " + (error ? error.message : "SUCCESS"));
         card.appendChild(p);
       });
 
+      if (table === "withdrawal_requests") {
+        const rejectButton = document.createElement("button");
+        rejectButton.textContent = "Reject & Refund";
+        rejectButton.className = "screen-button";
+        rejectButton.onclick = () => rejectWithdrawal(request.id);
+
+        card.appendChild(rejectButton);
+      }
+
       container.appendChild(card);
     });
 
@@ -1550,6 +1556,28 @@ alert("QUERY FINISHED: " + (error ? error.message : "SUCCESS"));
     container.textContent = "Request error: " + error.message;
   }
 }
+  async function rejectWithdrawal(requestId) {
+  if (!confirm("Reject this withdrawal and refund the user's wallet?")) {
+    return;
+  }
+
+  const { error } = await duvClient.rpc(
+    "admin_reject_duv_withdrawal",
+    {
+      p_request_id: requestId
+    }
+  );
+
+  if (error) {
+    console.error("Rejection error:", error);
+    showToast(error.message);
+    return;
+  }
+
+  showToast("Withdrawal rejected. User refunded successfully.");
+
+  await loadAdminWithdrawals();
+  }
 
 
 
