@@ -1341,8 +1341,22 @@ async function submitDeposit() {
     .getElementById("depositReference")
     .value.trim();
 
+  const senderPhone = document
+    .getElementById("depositSenderPhone")
+    .value.trim();
+
   if (!Number.isSafeInteger(amount) || amount <= 0) {
     showToast("Please enter a valid amount.");
+    return;
+  }
+
+  if (!senderPhone) {
+    showToast("Enter the mobile money number you used to send payment.");
+    return;
+  }
+
+  if (!reference) {
+    showToast("Enter your transaction reference.");
     return;
   }
 
@@ -1361,27 +1375,22 @@ async function submitDeposit() {
     .insert({
       user_id: userId,
       amount_ugx: amount,
-      payment_reference: reference || null
+      payment_reference: reference,
+      sender_phone: senderPhone
     });
 
   if (error) {
-  console.error("Deposit request error:", error);
-
-  showToast(
-    error.message + " | " +
-    (error.details || "") + " | " +
-    (error.hint || "")
-  );
-
-  return;
+    console.error("Deposit request error:", error);
+    showToast(error.message);
+    return;
   }
 
   document.getElementById("depositAmount").value = "";
   document.getElementById("depositReference").value = "";
+  document.getElementById("depositSenderPhone").value = "";
 
   showToast("Deposit request submitted! Awaiting approval.");
 }
-
 
 
 /* WITHDRAW */
@@ -1935,7 +1944,7 @@ async function loadAdminQueue(table, title, paymentField) {
     container.innerHTML = "";
 
     if (data.length === 0) {
-      container.textContent = "No pending requests. Records found: " + data.length;
+      container.textContent = "No pending requests.";
       return;
     }
 
@@ -1946,11 +1955,22 @@ async function loadAdminQueue(table, title, paymentField) {
       const fields = [
         "Request ID: " + request.id,
         "User ID: " + request.user_id,
-        "Amount: " + money(request.amount_ugx),
-        "Payment details: " +
-          (request[paymentField] || "N/A"),
-        "Status: " + request.status
+        "Amount: " + money(request.amount_ugx)
       ];
+
+      if (table === "deposit_requests") {
+        fields.push(
+          "Payment Reference: " + (request.payment_reference || "N/A"),
+          "Sender Mobile Money Number: " + (request.sender_phone || "N/A")
+        );
+      } else {
+        fields.push(
+          "Mobile Money Number: " + (request.payment_number || "N/A"),
+          "Account Holder's Name: " + (request.account_name || "N/A")
+        );
+      }
+
+      fields.push("Status: " + request.status);
 
       fields.forEach(value => {
         const p = document.createElement("p");
@@ -1986,7 +2006,7 @@ async function loadAdminQueue(table, title, paymentField) {
     console.error("ADMIN QUEUE ERROR:", error);
     container.textContent = "ERROR: " + error.message;
   }
-}
+            }
 
 
   async function approveDeposit(requestId) {
