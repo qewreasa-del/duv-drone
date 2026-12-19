@@ -1288,12 +1288,16 @@ function showWithdrawStep(step) {
   }
 }
 
+
 function nextWithdrawStep(step) {
   const amount = Number(
     document.getElementById("withdrawAmount").value
   );
 
   const number = document.getElementById("withdrawNumber")
+    .value.trim();
+
+  const accountName = document.getElementById("withdrawAccountName")
     .value.trim();
 
   if (step >= 2 && (!Number.isSafeInteger(amount) || amount <= 0)) {
@@ -1306,15 +1310,22 @@ function nextWithdrawStep(step) {
     return;
   }
 
+  if (step === 3 && !accountName) {
+    showToast("Enter the registered account holder's name.");
+    return;
+  }
+
   document.getElementById("withdrawReviewAmount").textContent =
     money(amount);
 
   document.getElementById("withdrawReviewNumber").textContent =
     number || "Not entered";
 
-  showWithdrawStep(step);
-}
+  document.getElementById("withdrawReviewAccountName").textContent =
+    accountName || "Not entered";
 
+  showWithdrawStep(step);
+    }
 
 
 async function submitDeposit() {
