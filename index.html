@@ -513,7 +513,7 @@ Telegram support link must be configured before this button can open your suppor
     <h3>💳 PENDING DEPOSITS</h3>
     <div id="adminPendingDeposits" style="font-size:30px;font-weight:800;">0</div>
     <button class="screen-button" type="button"
-onclick="alert('DEPOSIT BUTTON WORKS'); window.loadAdminDeposits();">
+onclick="window.loadAdminDeposits()">
   💳 View Pending Deposits
     </button>
   </div>
@@ -522,7 +522,7 @@ onclick="alert('DEPOSIT BUTTON WORKS'); window.loadAdminDeposits();">
     <h3>💸 PENDING WITHDRAWALS</h3>
     <div id="adminPendingWithdrawals" style="font-size:30px;font-weight:800;">0</div>
     <button class="screen-button" type="button"
-onclick="alert('WITHDRAWAL BUTTON WORKS'); window.loadAdminWithdrawals();">
+onclick="window.loadAdminWithdrawals()">
   💸 View Pending Withdrawals
     </button>
   </div>
@@ -1480,9 +1480,6 @@ async function loadAdminAccounts() {
 
 
 window.loadAdminDeposits = async function() {
-  alert("LOADING DEPOSITS FUNCTION STARTED");
-
-
   await loadAdminQueue(
     "deposit_requests",
     "Pending Deposits",
