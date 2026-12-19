@@ -1511,13 +1511,15 @@ async function loadAdminQueue(table, title, paymentField) {
 }
 
 
+
 async function loadAdminAccounts() {
   const container = document.getElementById("adminAccounts");
-  container.textContent = "Loading accounts...";
+  const search = document.getElementById("adminSearch")
+    .value.trim().toLowerCase();
 
   const { data, error } = await duvClient
     .from("profiles")
-    .select("id, username, phone, balance_ugx, role")
+    .select("id, username, phone, balance_ugx, role, account_status")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -1525,15 +1527,76 @@ async function loadAdminAccounts() {
     return;
   }
 
-  container.innerHTML = data.map(account => `
-    <div class="screen-card">
-      <p><strong>Username:</strong> ${account.username || "N/A"}</p>
-      <p><strong>Phone:</strong> ${account.phone || "N/A"}</p>
-      <p><strong>Balance:</strong> ${Number(account.balance_ugx || 0).toLocaleString()} UGX</p>
-      <p><strong>Role:</strong> ${account.role}</p>
-    </div>
-  `).join("");
+  container.innerHTML = "";
+
+  const accounts = (data || []).filter(account =>
+    (account.username || "").toLowerCase().includes(search) ||
+    (account.phone || "").toLowerCase().includes(search)
+  );
+
+  if (!accounts.length) {
+    container.textContent = "No matching accounts found.";
+    return;
+  }
+
+  accounts.forEach(account => {
+    const card = document.createElement("div");
+    card.className = "purchase-row";
+
+    [
+      "Username: " + (account.username || "N/A"),
+      "Phone: " + (account.phone || "N/A"),
+      "Balance: " + money(account.balance_ugx || 0),
+      "Role: " + (account.role || "user"),
+      "Status: " + (account.account_status || "active").toUpperCase()
+    ].forEach(line => {
+      const p = document.createElement("p");
+      p.textContent = line;
+      card.appendChild(p);
+    });
+
+    const button = document.createElement("button");
+    button.className = "screen-button";
+
+    const suspended = account.account_status === "suspended";
+    button.textContent = suspended
+      ? "Activate Account"
+      : "Suspend Account";
+
+    button.onclick = async () => {
+      const newStatus = suspended ? "active" : "suspended";
+
+      if (!confirm(
+        "Are you sure you want to " +
+        (suspended ? "activate " : "suspend ") +
+        account.username + "?"
+      )) return;
+
+      button.disabled = true;
+
+      const { error: updateError } = await duvClient.rpc(
+        "admin_set_account_status",
+        {
+          target_user_id: account.id,
+          new_status: newStatus
+        }
+      );
+
+      if (updateError) {
+        alert("Could not update account: " + updateError.message);
+        button.disabled = false;
+        return;
+      }
+
+      alert("Account " + newStatus + " successfully.");
+      await loadAdminAccounts();
+    };
+
+    card.appendChild(button);
+    container.appendChild(card);
+  });
 }
+
 
 renderPackages();
 checkDuvSession();
