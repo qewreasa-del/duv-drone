@@ -512,16 +512,18 @@ Telegram support link must be configured before this button can open your suppor
   <div class="screen-card">
     <h3>💳 PENDING DEPOSITS</h3>
     <div id="adminPendingDeposits" style="font-size:30px;font-weight:800;">0</div>
-    <button class="screen-button" onclick="loadAdminDeposits()">
-      💳 View Pending Deposits
+    <button class="screen-button" type="button"
+onclick="alert('DEPOSIT BUTTON WORKS'); window.loadAdminDeposits();">
+  💳 View Pending Deposits
     </button>
   </div>
 
   <div class="screen-card">
     <h3>💸 PENDING WITHDRAWALS</h3>
     <div id="adminPendingWithdrawals" style="font-size:30px;font-weight:800;">0</div>
-    <button class="screen-button" onclick="loadAdminWithdrawals()">
-      💸 View Pending Withdrawals
+    <button class="screen-button" type="button"
+onclick="alert('WITHDRAWAL BUTTON WORKS'); window.loadAdminWithdrawals();">
+  💸 View Pending Withdrawals
     </button>
   </div>
 
