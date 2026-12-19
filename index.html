@@ -1272,32 +1272,21 @@ function showDepositStep(step) {
       .children[i - 1].classList.toggle("active", i <= step);
   }
 }
-
 function nextDepositStep(step) {
   const amount = Number(
     document.getElementById("depositAmount").value
   );
-
-  const reference = document
-    .getElementById("depositReference").value.trim();
-
-  const senderPhone = document
-    .getElementById("depositSenderPhone").value.trim();
 
   if (step >= 2 && (!Number.isSafeInteger(amount) || amount <= 0)) {
     showToast("Please enter a valid deposit amount.");
     return;
   }
 
-  if (step === 3 && !reference) {
-    showToast("Enter your transaction reference.");
-    return;
-  }
+  document.getElementById("depositAmountPreview").textContent =
+    money(amount);
 
-  if (step === 3 && !senderPhone) {
-    showToast("Enter the mobile money number you sent from.");
-    return;
-  }
+  showDepositStep(step);
+}
 
   document.getElementById("depositAmountPreview").textContent =
     money(amount);
