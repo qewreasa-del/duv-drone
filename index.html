@@ -895,10 +895,10 @@ async function submitDeposit() {
       payment_reference: reference || null
     });
 
-  if (error) {
-    console.error("Deposit request error:", error);
-    showToast("Deposit request failed. Please try again.");
-    return;
+  iif (error) {
+  console.error("Deposit request error:", error);
+  showToast(error.message);
+  return;
   }
 
   document.getElementById("depositAmount").value = "";
