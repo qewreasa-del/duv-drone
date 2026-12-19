@@ -1573,6 +1573,43 @@ async function loadAdminQueue(table, title, paymentField) {
     container.textContent = "Request error: " + error.message;
   }
 }
+  async function approveDeposit(requestId) {
+  if (!confirm("Have you verified this payment? Approve deposit?")) {
+    return;
+  }
+
+  const { error } = await duvClient.rpc(
+    "admin_approve_duv_deposit",
+    { p_request_id: requestId }
+  );
+
+  if (error) {
+    showToast(error.message);
+    return;
+  }
+
+  showToast("Deposit approved. User wallet credited.");
+  await loadAdminDeposits();
+}
+
+async function rejectDeposit(requestId) {
+  if (!confirm("Reject this deposit request?")) {
+    return;
+  }
+
+  const { error } = await duvClient.rpc(
+    "admin_reject_duv_deposit",
+    { p_request_id: requestId }
+  );
+
+  if (error) {
+    showToast(error.message);
+    return;
+  }
+
+  showToast("Deposit rejected.");
+  await loadAdminDeposits();
+}
   async function rejectWithdrawal(requestId) {
   if (!confirm("Reject this withdrawal and refund the user's wallet?")) {
     return;
