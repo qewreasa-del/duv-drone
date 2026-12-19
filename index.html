@@ -1293,10 +1293,9 @@ async function checkDuvSession() {
     return;
   }
 
-  document.getElementById("adminButton").style.display = "flex";
-  navigate("Admin");
+  navigate("admin");
   loadAdminAccounts();
-}
+  }
 
 async function loadAdminAccounts() {
   const container = document.getElementById("adminAccounts");
