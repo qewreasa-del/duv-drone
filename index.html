@@ -1080,6 +1080,21 @@ window.duvLogout = async function() {
   document.getElementById("authContainer").style.display = "block";
   showLogin();
 };
+  async function loadWalletBalance(userId) {
+  const { data, error } = await duvClient
+    .from("profiles")
+    .select("balance_ugx")
+    .eq("id", userId)
+    .single();
+
+  if (error) {
+    console.error("Wallet balance error:", error);
+    return;
+  }
+
+  document.getElementById("balanceDisplay").textContent =
+    Number(data.balance_ugx || 0).toLocaleString() + " UGX";
+  }
 
 async function checkDuvSession() {
   if (!duvClient) {
@@ -1096,15 +1111,15 @@ async function checkDuvSession() {
 
   if (data.session) {
     enterDashboard();
+    await loadWalletBalance(data.session.user.id);
   } else {
     document.getElementById("duvDashboard").style.display = "none";
     document.getElementById("authContainer").style.display = "block";
   }
 }
-  renderPackages();
 
+renderPackages();
 checkDuvSession();
-
 
 </script>
 </body>
