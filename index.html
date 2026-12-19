@@ -1525,36 +1525,48 @@ async function loadAdminQueue(table, title, paymentField) {
       const card = document.createElement("div");
       card.className = "purchase-row";
 
-      const fields = [
+      [
         "Request ID: " + request.id,
         "User ID: " + request.user_id,
         "Amount: " + money(request.amount_ugx),
         "Payment details: " + (request[paymentField] || "N/A"),
         "Status: " + request.status
-      ];
-
-      fields.forEach(line => {
+      ].forEach(line => {
         const p = document.createElement("p");
         p.textContent = line;
         card.appendChild(p);
       });
 
       if (table === "withdrawal_requests") {
-  const approveButton = document.createElement("button");
-  approveButton.textContent = "Approve Withdrawal";
-  approveButton.className = "screen-button";
-  approveButton.onclick = () => approveWithdrawal(request.id);
+        const approve = document.createElement("button");
+        approve.className = "screen-button";
+        approve.textContent = "Approve Withdrawal";
+        approve.onclick = () => approveWithdrawal(request.id);
 
-  const rejectButton = document.createElement("button");
-  rejectButton.textContent = "Reject & Refund";
-  rejectButton.className = "screen-button";
-  rejectButton.onclick = () => rejectWithdrawal(request.id);
+        const reject = document.createElement("button");
+        reject.className = "screen-button";
+        reject.textContent = "Reject & Refund";
+        reject.onclick = () => rejectWithdrawal(request.id);
 
-  card.appendChild(approveButton);
-  card.appendChild(rejectButton);
-}
+        card.append(approve, reject);
+      }
 
-container.appendChild(card);
+      if (table === "deposit_requests") {
+        const approve = document.createElement("button");
+        approve.className = "screen-button";
+        approve.textContent = "Approve Deposit";
+        approve.onclick = () => approveDeposit(request.id);
+
+        const reject = document.createElement("button");
+        reject.className = "screen-button";
+        reject.textContent = "Reject Deposit";
+        reject.onclick = () => rejectDeposit(request.id);
+
+        card.append(approve, reject);
+      }
+
+      container.appendChild(card);
+    });
 
   } catch (error) {
     console.error("ADMIN REQUEST ERROR:", error);
