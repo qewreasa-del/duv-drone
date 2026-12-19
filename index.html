@@ -1218,11 +1218,17 @@ async function loginWithCredentials(username, password) {
   showToast("Welcome to DUV!");
 }
 
+
 window.duvRegister = async function() {
   const username = document.getElementById("regUsername").value.trim().toLowerCase();
   const phone = document.getElementById("regPhone").value.trim();
   const password = document.getElementById("regPassword").value;
   const confirmPassword = document.getElementById("regConfirmPassword").value;
+
+  // Read referral code from the registration field or referral link.
+  const referralCode =
+    (document.getElementById("regReferralCode")?.value || "").trim() ||
+    (new URLSearchParams(window.location.search).get("ref") || "").trim();
 
   if (!username || !phone || !password || !confirmPassword) {
     authMessage("Please fill in all fields.", true);
@@ -1255,7 +1261,12 @@ window.duvRegister = async function() {
           "Content-Type": "application/json",
           "apikey": SUPABASE_KEY
         },
-        body: JSON.stringify({ username, phone, password })
+        body: JSON.stringify({
+          username,
+          phone,
+          password,
+          referral_code: referralCode
+        })
       }
     );
 
@@ -1272,6 +1283,7 @@ window.duvRegister = async function() {
     authMessage("Registration error: " + error.message, true);
   }
 };
+
 
 window.duvLogin = async function() {
   const username = document.getElementById("loginUsername").value.trim();
