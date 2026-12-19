@@ -456,7 +456,33 @@ Telegram support link must be configured before this button can open your suppor
 </section>  <!-- INVESTMENT DETAILS SCREEN -->  <section class="app-screen" id="screen-Invest">  
 <button class="back-button" onclick="navigate('Home')">← Back</button>  
 <h2 class="screen-heading">Package Details</h2>  
-<div class="screen-card" id="investDetails"></div>  
+<div class="screen-card" id="investDetails"></div> 
+
+  <!-- DUV ADMIN DASHBOARD -->
+<section class="app-screen" id="screen-admin">
+
+  <button class="back-button" onclick="navigate('Home')">
+    ← Back to Home
+  </button>
+
+  <h2 class="screen-heading">⚙ DUV Admin Dashboard</h2>
+
+  <div class="screen-card">
+    <h3>Account Management</h3>
+
+    <input
+      class="screen-input"
+      type="text"
+      id="adminSearch"
+      placeholder="Search username or phone"
+    >
+
+    <div id="adminAccounts">
+      Loading accounts...
+    </div>
+  </div>
+
+</section>
 </section>  <!-- ORIGINAL BOTTOM NAVIGATION -->  <nav class="bottom-nav">  <button class="nav-item" data-nav="Purchases"  
 onclick="navigate('Purchases')">
 <span>🛒</span><span>Purchases</span>
@@ -491,6 +517,12 @@ onclick="navigate('Profile')">
 onclick="navigate('Services')">
 <span>✈</span><span>Services</span>
 </button>
+  <button class="nav-item" id="adminButton"
+        style="display:none;"
+        onclick="openAdminDashboard()">
+  <span>⚙</span>
+  <span>Admin</span>
+  </button>
 
 </nav>  <div id="toast" class="toast"></div>  
 </div>  
@@ -1217,11 +1249,77 @@ async function checkDuvSession() {
 
   if (data.session) {
     enterDashboard();
-    await loadWalletBalance(data.session.user.id);
+
+    const userId = data.session.user.id;
+
+    await loadWalletBalance(userId);
+
+    const { data: profile, error: profileError } = await duvClient
+      .from("profiles")
+      .select("role")
+      .eq("id", userId)
+      .single();
+
+    const adminButton = document.getElementById("adminButton");
+
+    if (adminButton) {
+      adminButton.style.display =
+        !profileError && profile?.role === "admin" ? "flex" : "none";
+    }
+
   } else {
     document.getElementById("duvDashboard").style.display = "none";
     document.getElementById("authContainer").style.display = "block";
   }
+}
+  async function openAdminDashboard() {
+  const { data: sessionData } = await duvClient.auth.getSession();
+
+  if (!sessionData.session) {
+    showToast("Please log in first.");
+    return;
+  }
+
+  const userId = sessionData.session.user.id;
+
+  const { data: profile, error } = await duvClient
+    .from("profiles")
+    .select("role")
+    .eq("id", userId)
+    .single();
+
+  if (error || profile.role !== "admin") {
+    showToast("Admin access only.");
+    return;
+  }
+
+  document.getElementById("adminButton").style.display = "flex";
+  navigate("Admin");
+  loadAdminAccounts();
+}
+
+async function loadAdminAccounts() {
+  const container = document.getElementById("adminAccounts");
+  container.textContent = "Loading accounts...";
+
+  const { data, error } = await duvClient
+    .from("profiles")
+    .select("id, username, phone, balance_ugx, role")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = error.message;
+    return;
+  }
+
+  container.innerHTML = data.map(account => `
+    <div class="screen-card">
+      <p><strong>Username:</strong> ${account.username || "N/A"}</p>
+      <p><strong>Phone:</strong> ${account.phone || "N/A"}</p>
+      <p><strong>Balance:</strong> ${Number(account.balance_ugx || 0).toLocaleString()} UGX</p>
+      <p><strong>Role:</strong> ${account.role}</p>
+    </div>
+  `).join("");
 }
 
 renderPackages();
