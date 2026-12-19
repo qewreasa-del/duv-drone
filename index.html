@@ -1182,16 +1182,21 @@ window.duvLogout = async function() {
   showLogin();
 };
   async function loadWalletBalance(userId) {
+  console.log("LOGGED IN USER ID:", userId);
+
   const { data, error } = await duvClient
     .from("profiles")
-    .select("balance_ugx")
+    .select("id, username, balance_ugx")
     .eq("id", userId)
     .single();
 
   if (error) {
-    console.error("Wallet balance error:", error);
+    console.error("WALLET ERROR:", error);
+    showToast("Balance error: " + error.message);
     return;
   }
+
+  console.log("PROFILE DATA:", data);
 
   document.getElementById("balanceDisplay").textContent =
     Number(data.balance_ugx || 0).toLocaleString() + " UGX";
