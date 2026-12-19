@@ -917,22 +917,71 @@ async function submitDeposit() {
 
   
 /* WITHDRAW */  
-function submitWithdraw(){  
-const amount=Number(document.getElementById("withdrawAmount").value);  
-const number=document.getElementById("withdrawNumber").value.trim();  
-  
-if(!amount||amount<=0){  
-showToast("Please enter a valid amount.");  
-return;  
-}  
-  
-if(!number){  
-showToast("Please enter your mobile money number.");  
-return;  
-}  
-  
-showToast("Demo only: withdrawal processing is not connected.");  
-}  
+async function submitWithdraw() {
+  const amount = Number(
+    document.getElementById("withdrawAmount").value
+  );
+
+  const number = document
+    .getElementById("withdrawNumber").value.trim();
+
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    showToast("Enter a valid withdrawal amount.");
+    return;
+  }
+
+  if (!number) {
+    showToast("Enter your mobile money number.");
+    return;
+  }
+
+  const { data: sessionData, error: sessionError } =
+    await duvClient.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    showToast("Please log in again.");
+    return;
+  }
+
+  const userId = sessionData.session.user.id;
+
+  const { data: profile, error: balanceError } =
+    await duvClient
+      .from("profiles")
+      .select("balance_ugx")
+      .eq("id", userId)
+      .single();
+
+  if (balanceError) {
+    showToast("Could not check your wallet balance.");
+    console.error(balanceError);
+    return;
+  }
+
+  if (amount > Number(profile.balance_ugx || 0)) {
+    showToast("Insufficient wallet balance.");
+    return;
+  }
+
+  const { error } = await duvClient
+    .from("withdrawal_requests")
+    .insert({
+      user_id: userId,
+      amount_ugx: amount,
+      payment_number: number
+    });
+
+  if (error) {
+    console.error("Withdrawal error:", error);
+    showToast(error.message);
+    return;
+  }
+
+  document.getElementById("withdrawAmount").value = "";
+  document.getElementById("withdrawNumber").value = "";
+
+  showToast("Withdrawal request submitted. Waiting for admin approval.");
+}
   
 /* REFERRAL */  
 function copyReferral(){  
