@@ -492,29 +492,60 @@ Telegram support link must be configured before this button can open your suppor
 <div class="screen-card" id="investDetails"></div> 
 </section>
 
-  <!-- DUV ADMIN DASHBOARD -->
+  
+<!-- DUV ADMIN DASHBOARD -->
 <section class="app-screen" id="screen-admin">
 
   <button class="back-button" onclick="navigate('Home')">
     ← Back to Home
   </button>
 
-  <h2 class="screen-heading">⚙ DUV Admin Dashboard</h2>
+  <h2 class="screen-heading">⚙ DUV ADMIN</h2>
+  <p style="margin:0 4px 16px;">Welcome, susi</p>
+  <p style="margin:0 4px 16px;">Administration dashboard</p>
 
   <div class="screen-card">
-    <h3>Account Management</h3>
+    <h3>👥 TOTAL REGISTERED</h3>
+    <div id="adminTotalUsers" style="font-size:30px;font-weight:800;">0</div>
+  </div>
 
+  <div class="screen-card">
+    <h3>💳 PENDING DEPOSITS</h3>
+    <div id="adminPendingDeposits" style="font-size:30px;font-weight:800;">0</div>
+    <button class="screen-button" onclick="loadAdminDeposits()">
+      💳 View Pending Deposits
+    </button>
+  </div>
+
+  <div class="screen-card">
+    <h3>💸 PENDING WITHDRAWALS</h3>
+    <div id="adminPendingWithdrawals" style="font-size:30px;font-weight:800;">0</div>
+    <button class="screen-button" onclick="loadAdminWithdrawals()">
+      💸 View Pending Withdrawals
+    </button>
+  </div>
+
+  <div class="screen-card">
+    <h3>👥 Account Management</h3>
     <input
       class="screen-input"
       type="text"
       id="adminSearch"
       placeholder="Search username or phone"
+      oninput="loadAdminAccounts()"
     >
+    <div id="adminAccounts">Loading accounts...</div>
+  </div>
 
-    <div id="adminAccounts">
-      Loading accounts...
+  <div class="screen-card">
+    <h3 id="adminQueueTitle">Request Management</h3>
+    <div id="adminQueue">
+      Select a pending requests button above.
     </div>
   </div>
+
+</section>
+
 </section>  <!-- ORIGINAL BOTTOM NAVIGATION -->  <nav class="bottom-nav">  <button class="nav-item" data-nav="Purchases"  
 onclick="navigate('Purchases')">
 <span>🛒</span><span>Purchases</span>
@@ -1305,8 +1336,10 @@ async function checkDuvSession() {
     document.getElementById("authContainer").style.display = "block";
   }
 }
-  async function openAdminDashboard() {
-  const { data: sessionData } = await duvClient.auth.getSession();
+  
+async function openAdminDashboard() {
+  const { data: sessionData } =
+    await duvClient.auth.getSession();
 
   if (!sessionData.session) {
     showToast("Please log in first.");
@@ -1317,18 +1350,166 @@ async function checkDuvSession() {
 
   const { data: profile, error } = await duvClient
     .from("profiles")
-    .select("role")
+    .select("role, username")
     .eq("id", userId)
     .single();
 
-  if (error || profile.role !== "admin") {
+  if (error || profile?.role !== "admin") {
     showToast("Admin access only.");
     return;
   }
 
+  document.querySelector("#screen-admin p").textContent =
+    "Welcome, " + (profile.username || "Admin");
+
   navigate("admin");
-  loadAdminAccounts();
+  await loadAdminDashboard();
+}
+
+async function loadAdminDashboard() {
+  const [users, deposits, withdrawals] = await Promise.all([
+    duvClient.from("profiles")
+      .select("id", { count: "exact", head: true }),
+
+    duvClient.from("deposit_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending"),
+
+    duvClient.from("withdrawal_requests")
+      .select("id", { count: "exact", head: true })
+      .eq("status", "pending")
+  ]);
+
+  if (users.error || deposits.error || withdrawals.error) {
+    showToast("Could not load all admin statistics. Check table permissions.");
+    console.error(users.error, deposits.error, withdrawals.error);
+    return;
   }
+
+  document.getElementById("adminTotalUsers").textContent =
+    users.count ?? 0;
+
+  document.getElementById("adminPendingDeposits").textContent =
+    deposits.count ?? 0;
+
+  document.getElementById("adminPendingWithdrawals").textContent =
+    withdrawals.count ?? 0;
+
+  await loadAdminAccounts();
+}
+
+async function loadAdminAccounts() {
+  const container = document.getElementById("adminAccounts");
+  const search = document.getElementById("adminSearch")
+    .value.trim().toLowerCase();
+
+  const { data, error } = await duvClient
+    .from("profiles")
+    .select("id, username, phone, balance_ugx, role")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    container.textContent = error.message;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  const accounts = (data || []).filter(account =>
+    (account.username || "").toLowerCase().includes(search) ||
+    (account.phone || "").toLowerCase().includes(search)
+  );
+
+  if (!accounts.length) {
+    container.textContent = "No matching accounts found.";
+    return;
+  }
+
+  accounts.forEach(account => {
+    const card = document.createElement("div");
+    card.className = "purchase-row";
+
+    const details = [
+      "Username: " + (account.username || "N/A"),
+      "Phone: " + (account.phone || "N/A"),
+      "Balance: " + money(account.balance_ugx || 0),
+      "Role: " + (account.role || "user")
+    ];
+
+    details.forEach(line => {
+      const p = document.createElement("p");
+      p.textContent = line;
+      card.appendChild(p);
+    });
+
+    container.appendChild(card);
+  });
+}
+
+async function loadAdminDeposits() {
+  await loadAdminQueue(
+    "deposit_requests",
+    "Pending Deposits",
+    "payment_reference"
+  );
+}
+
+async function loadAdminWithdrawals() {
+  await loadAdminQueue(
+    "withdrawal_requests",
+    "Pending Withdrawals",
+    "payment_number"
+  );
+}
+
+async function loadAdminQueue(table, title, paymentField) {
+  const heading = document.getElementById("adminQueueTitle");
+  const container = document.getElementById("adminQueue");
+
+  heading.textContent = title;
+  container.textContent = "Loading requests...";
+
+  const { data, error } = await duvClient
+    .from(table)
+    .select("id, user_id, amount_ugx, " + paymentField + ", status, created_at")
+    .eq("status", "pending")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    console.error(error);
+    container.textContent = "Could not load requests: " + error.message;
+    return;
+  }
+
+  container.innerHTML = "";
+
+  if (!data || !data.length) {
+    container.textContent = "No pending requests.";
+    return;
+  }
+
+  data.forEach(request => {
+    const card = document.createElement("div");
+    card.className = "purchase-row";
+
+    const fields = [
+      "Request ID: " + request.id,
+      "User ID: " + request.user_id,
+      "Amount: " + money(request.amount_ugx),
+      "Payment details: " + (request[paymentField] || "N/A"),
+      "Status: " + request.status
+    ];
+
+    fields.forEach(line => {
+      const p = document.createElement("p");
+      p.textContent = line;
+      card.appendChild(p);
+    });
+
+    container.appendChild(card);
+  });
+}
+
 
 async function loadAdminAccounts() {
   const container = document.getElementById("adminAccounts");
