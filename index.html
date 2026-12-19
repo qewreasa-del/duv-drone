@@ -1497,15 +1497,20 @@ window.loadAdminWithdrawals = async function() {
   );
 };
 
+
 async function loadAdminQueue(table, title, paymentField) {
   const heading = document.getElementById("adminQueueTitle");
   const container = document.getElementById("adminQueue");
 
+  if (!heading || !container) {
+    alert("Admin queue HTML is missing.");
+    return;
+  }
+
   heading.textContent = title;
-  container.textContent = "Loading requests...";
+  container.innerHTML = "Loading requests...";
 
   try {
-    alert("Connecting to deposit/withdrawal database...");
     const { data, error } = await duvClient
       .from(table)
       .select("id, user_id, amount_ugx, " + paymentField + ", status, created_at")
@@ -1513,7 +1518,6 @@ async function loadAdminQueue(table, title, paymentField) {
       .order("created_at", { ascending: false });
 
     if (error) throw error;
-    alert("Database response received. Records: " + data.length);
 
     container.innerHTML = "";
 
@@ -1526,31 +1530,19 @@ async function loadAdminQueue(table, title, paymentField) {
       const card = document.createElement("div");
       card.className = "purchase-row";
 
-      [
+      const details = [
         "Request ID: " + request.id,
         "User ID: " + request.user_id,
         "Amount: " + money(request.amount_ugx),
         "Payment details: " + (request[paymentField] || "N/A"),
         "Status: " + request.status
-      ].forEach(line => {
+      ];
+
+      details.forEach(line => {
         const p = document.createElement("p");
         p.textContent = line;
         card.appendChild(p);
       });
-
-      if (table === "withdrawal_requests") {
-        const approve = document.createElement("button");
-        approve.className = "screen-button";
-        approve.textContent = "Approve Withdrawal";
-        approve.onclick = () => approveWithdrawal(request.id);
-
-        const reject = document.createElement("button");
-        reject.className = "screen-button";
-        reject.textContent = "Reject & Refund";
-        reject.onclick = () => rejectWithdrawal(request.id);
-
-        card.append(approve, reject);
-      }
 
       if (table === "deposit_requests") {
         const approve = document.createElement("button");
@@ -1566,14 +1558,30 @@ async function loadAdminQueue(table, title, paymentField) {
         card.append(approve, reject);
       }
 
+      if (table === "withdrawal_requests") {
+        const approve = document.createElement("button");
+        approve.className = "screen-button";
+        approve.textContent = "Approve Withdrawal";
+        approve.onclick = () => approveWithdrawal(request.id);
+
+        const reject = document.createElement("button");
+        reject.className = "screen-button";
+        reject.textContent = "Reject & Refund";
+        reject.onclick = () => rejectWithdrawal(request.id);
+
+        card.append(approve, reject);
+      }
+
       container.appendChild(card);
     });
 
   } catch (error) {
     console.error("ADMIN REQUEST ERROR:", error);
     container.textContent = "Request error: " + error.message;
+    alert("Admin queue error: " + error.message);
   }
 }
+
   async function approveDeposit(requestId) {
   if (!confirm("Have you verified this payment? Approve deposit?")) {
     return;
