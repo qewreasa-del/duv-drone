@@ -1035,41 +1035,13 @@ async function submitWithdraw() {
     return;
   }
 
-  const { data: sessionData, error: sessionError } =
-    await duvClient.auth.getSession();
-
-  if (sessionError || !sessionData.session) {
-    showToast("Please log in again.");
-    return;
-  }
-
-  const userId = sessionData.session.user.id;
-
-  const { data: profile, error: balanceError } =
-    await duvClient
-      .from("profiles")
-      .select("balance_ugx")
-      .eq("id", userId)
-      .single();
-
-  if (balanceError) {
-    showToast("Could not check your wallet balance.");
-    console.error(balanceError);
-    return;
-  }
-
-  if (amount > Number(profile.balance_ugx || 0)) {
-    showToast("Insufficient wallet balance.");
-    return;
-  }
-
-  const { error } = await duvClient
-    .from("withdrawal_requests")
-    .insert({
-      user_id: userId,
-      amount_ugx: amount,
-      payment_number: number
-    });
+  const { data, error } = await duvClient.rpc(
+    "submit_duv_withdrawal",
+    {
+      p_amount_ugx: amount,
+      p_payment_number: number
+    }
+  );
 
   if (error) {
     console.error("Withdrawal error:", error);
@@ -1080,9 +1052,10 @@ async function submitWithdraw() {
   document.getElementById("withdrawAmount").value = "";
   document.getElementById("withdrawNumber").value = "";
 
-  showToast("Withdrawal request submitted. Waiting for admin approval.");
+  await loadWalletBalance();
+
+  showToast("Withdrawal submitted. Amount deducted. Waiting for admin approval.");
 }
-  
 /* REFERRAL */  
 function copyReferral(){  
 const field=document.getElementById("referralLink");  
