@@ -1540,6 +1540,7 @@ async function loadAdminQueue(table, title, paymentField) {
   .order("created_at", { ascending: false });
 
 alert("QUERY FINISHED: " + (error ? error.message : "SUCCESS"));
+    alert("ROWS FOUND: " + (data ? data.length : "NULL"));
 
     if (error) throw error;
 
