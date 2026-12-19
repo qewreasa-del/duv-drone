@@ -513,7 +513,7 @@ Telegram support link must be configured before this button can open your suppor
     <h3>💳 PENDING DEPOSITS</h3>
     <div id="adminPendingDeposits" style="font-size:30px;font-weight:800;">0</div>
     <button class="screen-button" type="button"
-onclick="alert(document.getElementById('adminQueue') ? 'DEPOSIT QUEUE FOUND' : 'DEPOSIT QUEUE NOT FOUND')">
+onclick="window.loadAdminDeposits().then(() => alert('DEPOSIT FUNCTION FINISHED')).catch(e => alert('ERROR: ' + e.message))">
   💳 View Pending Deposits
     </button>
   </div>
@@ -522,7 +522,7 @@ onclick="alert(document.getElementById('adminQueue') ? 'DEPOSIT QUEUE FOUND' : '
     <h3>💸 PENDING WITHDRAWALS</h3>
     <div id="adminPendingWithdrawals" style="font-size:30px;font-weight:800;">0</div>
     <button class="screen-button" type="button"
-onclick="alert(document.getElementById('adminQueue') ? 'WITHDRAWAL QUEUE FOUND' : 'WITHDRAWAL QUEUE NOT FOUND')">
+onclick="window.loadAdminWithdrawals().then(() => alert('WITHDRAWAL FUNCTION FINISHED')).catch(e => alert('ERROR: ' + e.message))">
   💸 View Pending Withdrawals
     </button>
   </div>
