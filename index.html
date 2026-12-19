@@ -52,28 +52,34 @@ padding:20px 20px 26px;box-shadow:0 4px 14px rgba(15,35,60,.08)
   
 /* ORIGINAL BOTTOM NAVIGATION */  
 .bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
   background: linear-gradient(135deg, #dceaf3, #a9d1ea);
   border-top: 1px solid #82b4d6;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 10px 2px 12px;
+  z-index: 99999;
+  overflow: visible;
 }
 
 .nav-item {
-  flex: 0 0 65px;
-  min-width: 65px;
+  flex: 1;
+  min-width: 0;
   background: transparent;
   border: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 4px;
-  color: #1c2431;
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.nav-item {
   color: #1e3a5f;
+  font-size: 10px;
+  font-weight: 600;
 }
 
 .nav-item.active {
