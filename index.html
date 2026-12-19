@@ -1505,6 +1505,7 @@ async function loadAdminQueue(table, title, paymentField) {
   container.textContent = "Loading requests...";
 
   try {
+    alert("Connecting to deposit/withdrawal database...");
     const { data, error } = await duvClient
       .from(table)
       .select("id, user_id, amount_ugx, " + paymentField + ", status, created_at")
@@ -1512,6 +1513,7 @@ async function loadAdminQueue(table, title, paymentField) {
       .order("created_at", { ascending: false });
 
     if (error) throw error;
+    alert("Database response received. Records: " + data.length);
 
     container.innerHTML = "";
 
