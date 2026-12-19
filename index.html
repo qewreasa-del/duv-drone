@@ -1073,8 +1073,6 @@ async function loginWithCredentials(username, password) {
 
   const email = username.toLowerCase() + "@duv.invalid";
 
-  
-
   const { error } = await duvClient.auth.signInWithPassword({
     email,
     password
@@ -1083,6 +1081,13 @@ async function loginWithCredentials(username, password) {
   if (error) throw error;
 
   enterDashboard();
+
+  const { data: sessionData } = await duvClient.auth.getSession();
+
+  if (sessionData.session) {
+    await loadWalletBalance(sessionData.session.user.id);
+  }
+
   showToast("Welcome to DUV!");
 }
 
