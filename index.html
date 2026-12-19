@@ -658,30 +658,34 @@ Telegram support link must be configured before this button can open your suppor
 </div>
 
     <!-- WITHDRAWAL PAGE 3 -->
-    <div class="step-page" id="withdrawStep3">
-      <div class="step-number">PAGE 3 OF 3</div>
-      <h3>Review Withdrawal</h3>
+<div class="step-page" id="withdrawStep3">
+  <div class="step-number">PAGE 3 OF 3</div>
+  <h3>Review Withdrawal</h3>
 
-      <div class="step-summary">
-        <p>Withdrawal amount:</p>
-        <strong id="withdrawReviewAmount">0 UGX</strong>
-        <p>Mobile Money Number:</p>
-        <strong id="withdrawReviewNumber">Not entered</strong>
-      </div>
+  <div class="step-summary">
+    <p>Withdrawal amount:</p>
+    <strong id="withdrawReviewAmount">0 UGX</strong>
 
-      <div class="screen-notice">
-        Check your details carefully. Your withdrawal request
-        will be processed according to DUV approval procedures.
-      </div>
+    <p>Mobile Money Number:</p>
+    <strong id="withdrawReviewNumber">Not entered</strong>
 
-      <div class="step-actions">
-        <button class="step-back"
-          onclick="nextWithdrawStep(2)">← BACK</button>
-        <button class="screen-button"
-          onclick="submitWithdraw()">SUBMIT WITHDRAWAL</button>
-      </div>
-    </div>
+    <p>Account Holder's Name:</p>
+    <strong id="withdrawReviewAccountName">Not entered</strong>
   </div>
+
+  <div class="screen-notice">
+    Check your details carefully. Your withdrawal request
+    will be processed according to DUV approval procedures.
+  </div>
+
+  <div class="step-actions">
+    <button class="step-back"
+      onclick="nextWithdrawStep(2)">← BACK</button>
+    <button class="screen-button"
+      onclick="submitWithdraw()">SUBMIT WITHDRAWAL</button>
+  </div>
+</div>
+</div>
 </section>
 
 
