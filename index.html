@@ -863,6 +863,7 @@ navigate("Invest");
   
 /* ADD FUNDS */  
 
+
 async function submitDeposit() {
   const amount = Number(
     document.getElementById("depositAmount").value
@@ -895,10 +896,10 @@ async function submitDeposit() {
       payment_reference: reference || null
     });
 
-  iif (error) {
-  console.error("Deposit request error:", error);
-  showToast(error.message);
-  return;
+  if (error) {
+    console.error("Deposit request error:", error);
+    showToast(error.message);
+    return;
   }
 
   document.getElementById("depositAmount").value = "";
@@ -906,6 +907,7 @@ async function submitDeposit() {
 
   showToast("Deposit request submitted! Awaiting approval.");
 }
+
 
   
 /* WITHDRAW */  
