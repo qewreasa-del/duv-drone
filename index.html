@@ -724,81 +724,75 @@ updateSpinDisplay();
 }  
 }  
   
-async function spinWheel(){  
-if(spinning || availableSpins<=0)return;  
-  
-spinning=true;  
-updateSpinDisplay();  
-  
-const button=document.getElementById("spinButton");  
-const result=document.getElementById("spinResult");  
-  
-button.textContent="SPINNING...";  
-result.textContent="Checking your spin...";  
-  
-try{  
-/* Server consumes one verified spin and selects reward */  
-const response=await fetch("/api/team/spin",{  
-method:"POST",  
-credentials:"include",  
-headers:{"Content-Type":"application/json"},  
-body:JSON.stringify({})  
-});  
-  
-if(!response.ok)throw new Error("Spin could not be verified");  
-  
-const data=await response.json();  
-  
-if(!Number.isFinite(Number(data.reward)) ||  
-Number(data.reward)<=0){  
-throw new Error("Invalid reward response");  
-}  
-  
-const rewards=[1000,2000,3000,4000,5000,10000];  
-const reward=Number(data.reward);  
-  
-if(!rewards.includes(reward)){  
-throw new Error("Invalid reward");  
-}  
-  
-const index=rewards.indexOf(reward);  
-const segment=360/6;  
-const target=360-index*segment-segment/2;  
-  
-wheelRotation+=1800+target;  
-document.getElementById("spinWheel").style.transform =
-`rotate(${wheelRotation}deg)`;
-  
-await new Promise(resolve=>setTimeout(resolve,5100));  
-  
-result.textContent="You won "+money(reward)+"!";  
-  
-availableSpins=Math.max(0,availableSpins-1);  
-updateSpinDisplay();  
-  
-const history=document.getElementById("spinHistory");  
-  
-if(history.textContent==="No spin history yet."){  
-history.textContent="";  
-}  
-  
-const entry=document.createElement("div");  
-entry.className="spin-label";  
-entry.innerHTML="<span>Spin reward</span>";  
-const value=document.createElement("strong");  
-value.textContent=money(reward);  
-entry.appendChild(value);  
-history.prepend(entry);  
-  
-}catch(error){  
-result.textContent="Spin unavailable. Please try again.";  
-await loadTeamSpinData();  
-}  
-  
-spinning=false;  
-button.textContent="SPIN NOW";  
-updateSpinDisplay();  
-}  
+
+async function spinWheel() {
+  if (spinning || availableSpins <= 0) return;
+
+  spinning = true;
+  updateSpinDisplay();
+
+  const button = document.getElementById("spinButton");
+  const result = document.getElementById("spinResult");
+
+  button.textContent = "SPINNING...";
+  result.textContent = "Checking your spin...";
+
+  try {
+    const { data, error } = await duvClient.rpc(
+      "duv_claim_referral_spin"
+    );
+
+    if (error) throw error;
+
+    const reward = Number(data?.reward);
+    const rewards = [1000, 2000, 3000, 4000, 5000, 10000];
+
+    if (!rewards.includes(reward)) {
+      throw new Error("Invalid reward response.");
+    }
+
+    const index = rewards.indexOf(reward);
+    const segment = 360 / 6;
+    const target = 360 - index * segment - segment / 2;
+
+    wheelRotation += 1800 + target;
+
+    document.getElementById("spinWheel").style.transform =
+      `rotate(${wheelRotation}deg)`;
+
+    await new Promise(resolve => setTimeout(resolve, 5100));
+
+    result.textContent = "You won " + money(reward) + "!";
+
+    availableSpins = Math.max(0, availableSpins - 1);
+    updateSpinDisplay();
+
+    const history = document.getElementById("spinHistory");
+
+    if (history.textContent === "No spin history yet.") {
+      history.textContent = "";
+    }
+
+    const entry = document.createElement("div");
+    entry.className = "spin-label";
+    entry.textContent = "Spin reward: " + money(reward);
+    history.prepend(entry);
+
+    // Refresh the wallet balance from Supabase.
+    if (typeof loadDashboard === "function") {
+      await loadDashboard();
+    }
+
+  } catch (error) {
+    result.textContent = error.message || "Spin unavailable. Please try again.";
+    await loadTeamSpinData();
+  }
+
+  spinning = false;
+  button.textContent = "SPIN NOW";
+  updateSpinDisplay();
+}
+
   /* PURCHASE HISTORY */
 async function loadPurchases() {
   const list = document.getElementById("purchasesList");
