@@ -707,6 +707,7 @@ The server must verify referral purchases and
 return the number of available spins.  
 */  
 
+
 async function loadTeamSpinData() {
   try {
     const { data: { user }, error: authError } =
@@ -716,7 +717,7 @@ async function loadTeamSpinData() {
       throw new Error("Please log in first.");
     }
 
-    // Count available spins.
+    // Load available spins.
     const { count: spins, error: spinError } = await duvClient
       .from("spin_rewards")
       .select("id", { count: "exact", head: true })
@@ -727,30 +728,50 @@ async function loadTeamSpinData() {
 
     availableSpins = spins || 0;
 
-    // Count invited team members.
-    const { count: members, error: memberError } = await duvClient
-      .from("referrals")
-      .select("id", { count: "exact", head: true })
-      .eq("inviter_id", user.id);
+    // Load referred members securely.
+    const { data: members, error: membersError } =
+      await duvClient.rpc("duv_my_referred_members");
 
-    if (memberError) throw memberError;
+    if (membersError) throw membersError;
+
+    const referralList = members || [];
 
     document.getElementById("teamMembers").textContent =
-      members || 0;
-
-    // Count active referred members.
-    const { count: active, error: activeError } = await duvClient
-      .from("profiles")
-      .select("id", { count: "exact", head: true })
-      .eq("referred_by", user.id)
-      .eq("account_status", "active");
-
-    if (activeError) throw activeError;
+      referralList.length;
 
     document.getElementById("activeMembers").textContent =
-      active || 0;
+      referralList.filter(
+        member => member.account_status === "active"
+      ).length;
 
-    // Calculate claimed spin rewards.
+    // Display usernames and registration dates.
+    const list = document.getElementById("referralMembersList");
+    list.replaceChildren();
+
+    if (referralList.length === 0) {
+      list.textContent = "No referrals found yet.";
+    } else {
+      referralList.forEach(member => {
+        const entry = document.createElement("div");
+        entry.className = "spin-label";
+
+        const name = document.createElement("strong");
+        name.textContent = member.username || "Member";
+
+        const details = document.createElement("span");
+        const date = member.joined_at
+          ? new Date(member.joined_at).toLocaleDateString()
+          : "Date unavailable";
+
+        details.textContent =
+          date + " • " + (member.account_status || "Unknown");
+
+        entry.append(name, details);
+        list.appendChild(entry);
+      });
+    }
+
+    // Calculate claimed rewards.
     const { data: rewards, error: rewardError } = await duvClient
       .from("spin_rewards")
       .select("reward_ugx")
@@ -773,7 +794,7 @@ async function loadTeamSpinData() {
     console.error("Team data error:", error);
     availableSpins = 0;
     updateSpinDisplay();
-    showToast("Could not load team data. Please check your connection.");
+    showToast(error.message || "Could not load team data.");
   }
 }
 
