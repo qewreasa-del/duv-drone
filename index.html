@@ -1540,16 +1540,21 @@ async function loadAdminQueue(table, title, paymentField) {
       });
 
       if (table === "withdrawal_requests") {
-        const rejectButton = document.createElement("button");
-        rejectButton.textContent = "Reject & Refund";
-        rejectButton.className = "screen-button";
-        rejectButton.onclick = () => rejectWithdrawal(request.id);
+  const approveButton = document.createElement("button");
+  approveButton.textContent = "Approve Withdrawal";
+  approveButton.className = "screen-button";
+  approveButton.onclick = () => approveWithdrawal(request.id);
 
-        card.appendChild(rejectButton);
-      }
+  const rejectButton = document.createElement("button");
+  rejectButton.textContent = "Reject & Refund";
+  rejectButton.className = "screen-button";
+  rejectButton.onclick = () => rejectWithdrawal(request.id);
 
-      container.appendChild(card);
-    });
+  card.appendChild(approveButton);
+  card.appendChild(rejectButton);
+}
+
+container.appendChild(card);
 
   } catch (error) {
     console.error("ADMIN REQUEST ERROR:", error);
@@ -1575,6 +1580,28 @@ async function loadAdminQueue(table, title, paymentField) {
   }
 
   showToast("Withdrawal rejected. User refunded successfully.");
+
+  await loadAdminWithdrawals();
+  }
+  async function approveWithdrawal(requestId) {
+  if (!confirm("Approve this withdrawal request?")) {
+    return;
+  }
+
+  const { error } = await duvClient.rpc(
+    "admin_approve_duv_withdrawal",
+    {
+      p_request_id: requestId
+    }
+  );
+
+  if (error) {
+    console.error("Approval error:", error);
+    showToast(error.message);
+    return;
+  }
+
+  showToast("Withdrawal approved successfully.");
 
   await loadAdminWithdrawals();
   }
