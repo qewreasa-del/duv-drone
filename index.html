@@ -434,7 +434,9 @@ Telegram support link must be configured before this button can open your suppor
 
 <button class="screen-button" onclick="submitDeposit()">Submit Deposit Request</button>
 
-<div class="screen-notice">Demonstration only. This page does not receive payments or add money to your balance. A secure payment backend must be connected first.</div>  
+<div class="screen-notice">
+  Submit your deposit details for admin review.
+  Your wallet will only be credited after approval.
 </div>  
 </section>  <!-- WITHDRAW SCREEN -->  <section class="app-screen" id="screen-withdraw">  
 <button class="back-button" onclick="navigate('Home')">← Back</button>  
@@ -860,16 +862,51 @@ navigate("Invest");
 }  
   
 /* ADD FUNDS */  
-function submitDeposit(){  
-const amount=Number(document.getElementById("depositAmount").value);  
-  
-if(!amount||amount<=0){  
-showToast("Please enter a valid amount.");  
-return;  
-}  
-  
-showToast("Demo only: payment processing is not connected.");  
-}  
+
+async function submitDeposit() {
+  const amount = Number(
+    document.getElementById("depositAmount").value
+  );
+
+  const reference = document
+    .getElementById("depositReference")
+    .value.trim();
+
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    showToast("Please enter a valid amount.");
+    return;
+  }
+
+  const { data: sessionData, error: sessionError } =
+    await duvClient.auth.getSession();
+
+  if (sessionError || !sessionData.session) {
+    showToast("Please log in again.");
+    return;
+  }
+
+  const userId = sessionData.session.user.id;
+
+  const { error } = await duvClient
+    .from("deposit_requests")
+    .insert({
+      user_id: userId,
+      amount_ugx: amount,
+      payment_reference: reference || null
+    });
+
+  if (error) {
+    console.error("Deposit request error:", error);
+    showToast("Deposit request failed. Please try again.");
+    return;
+  }
+
+  document.getElementById("depositAmount").value = "";
+  document.getElementById("depositReference").value = "";
+
+  showToast("Deposit request submitted! Awaiting approval.");
+}
+
   
 /* WITHDRAW */  
 function submitWithdraw(){  
