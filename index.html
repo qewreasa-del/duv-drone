@@ -794,7 +794,7 @@ async function loadTeamSpinData() {
     console.error("Team data error:", error);
     availableSpins = 0;
     updateSpinDisplay();
-    showToast(error.message || "Could not load team data.");
+    showToast("Team error: " + (error.message || JSON.stringify(error)));
   }
 }
 
