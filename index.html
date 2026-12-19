@@ -709,15 +709,17 @@ return the number of available spins.
 
 
 async function loadTeamSpinData() {
+  let step = "Checking login";
+
   try {
     const { data: { user }, error: authError } =
       await duvClient.auth.getUser();
 
-    if (authError || !user) {
-      throw new Error("Please log in first.");
-    }
+    if (authError) throw authError;
+    if (!user) throw new Error("Please log in first.");
 
-    // Load available spins.
+    step = "Loading available spins";
+
     const { count: spins, error: spinError } = await duvClient
       .from("spin_rewards")
       .select("id", { count: "exact", head: true })
@@ -725,10 +727,10 @@ async function loadTeamSpinData() {
       .eq("status", "available");
 
     if (spinError) throw spinError;
-
     availableSpins = spins || 0;
 
-    // Load referred members securely.
+    step = "Loading referred members";
+
     const { data: members, error: membersError } =
       await duvClient.rpc("duv_my_referred_members");
 
@@ -740,11 +742,8 @@ async function loadTeamSpinData() {
       referralList.length;
 
     document.getElementById("activeMembers").textContent =
-      referralList.filter(
-        member => member.account_status === "active"
-      ).length;
+      referralList.filter(m => m.account_status === "active").length;
 
-    // Display usernames and registration dates.
     const list = document.getElementById("referralMembersList");
     list.replaceChildren();
 
@@ -759,19 +758,19 @@ async function loadTeamSpinData() {
         name.textContent = member.username || "Member";
 
         const details = document.createElement("span");
-        const date = member.joined_at
-          ? new Date(member.joined_at).toLocaleDateString()
-          : "Date unavailable";
-
         details.textContent =
-          date + " • " + (member.account_status || "Unknown");
+          (member.joined_at
+            ? new Date(member.joined_at).toLocaleDateString()
+            : "Date unavailable") +
+          " • " + (member.account_status || "Unknown");
 
         entry.append(name, details);
         list.appendChild(entry);
       });
     }
 
-    // Calculate claimed rewards.
+    step = "Loading claimed rewards";
+
     const { data: rewards, error: rewardError } = await duvClient
       .from("spin_rewards")
       .select("reward_ugx")
@@ -791,12 +790,16 @@ async function loadTeamSpinData() {
     updateSpinDisplay();
 
   } catch (error) {
-    console.error("Team data error:", error);
+    console.error("Team data error:", step, error);
     availableSpins = 0;
     updateSpinDisplay();
-    showToast("Team error: " + (error.message || JSON.stringify(error)));
+
+    showToast(
+      "Failed at: " + step + " — " +
+      (error.message || error.code || "Unknown error")
+    );
   }
-}
+            }
 
   
 
