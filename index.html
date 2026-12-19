@@ -1503,21 +1503,22 @@ async function loadAdminAccounts() {
   });
 }
 
-async function loadAdminDeposits() {
+
+window.loadAdminDeposits = async function() {
   await loadAdminQueue(
     "deposit_requests",
     "Pending Deposits",
     "payment_reference"
   );
-}
+};
 
-async function loadAdminWithdrawals() {
+window.loadAdminWithdrawals = async function() {
   await loadAdminQueue(
     "withdrawal_requests",
     "Pending Withdrawals",
     "payment_number"
   );
-}
+};
 
 async function loadAdminQueue(table, title, paymentField) {
   const heading = document.getElementById("adminQueueTitle");
@@ -1526,46 +1527,49 @@ async function loadAdminQueue(table, title, paymentField) {
   heading.textContent = title;
   container.textContent = "Loading requests...";
 
-  const { data, error } = await duvClient
-    .from(table)
-    .select("id, user_id, amount_ugx, " + paymentField + ", status, created_at")
-    .eq("status", "pending")
-    .order("created_at", { ascending: false });
+  try {
+    const { data, error } = await duvClient
+      .from(table)
+      .select("id, user_id, amount_ugx, " + paymentField + ", status, created_at")
+      .eq("status", "pending")
+      .order("created_at", { ascending: false });
 
-  if (error) {
-    console.error(error);
-    container.textContent = "Could not load requests: " + error.message;
-    return;
-  }
+    if (error) throw error;
 
-  container.innerHTML = "";
+    container.innerHTML = "";
 
-  if (!data || !data.length) {
-    container.textContent = "No pending requests.";
-    return;
-  }
+    if (!data || data.length === 0) {
+      container.textContent = "No pending requests.";
+      return;
+    }
 
-  data.forEach(request => {
-    const card = document.createElement("div");
-    card.className = "purchase-row";
+    data.forEach(request => {
+      const card = document.createElement("div");
+      card.className = "purchase-row";
 
-    const fields = [
-      "Request ID: " + request.id,
-      "User ID: " + request.user_id,
-      "Amount: " + money(request.amount_ugx),
-      "Payment details: " + (request[paymentField] || "N/A"),
-      "Status: " + request.status
-    ];
+      const fields = [
+        "Request ID: " + request.id,
+        "User ID: " + request.user_id,
+        "Amount: " + money(request.amount_ugx),
+        "Payment details: " + (request[paymentField] || "N/A"),
+        "Status: " + request.status
+      ];
 
-    fields.forEach(line => {
-      const p = document.createElement("p");
-      p.textContent = line;
-      card.appendChild(p);
+      fields.forEach(line => {
+        const p = document.createElement("p");
+        p.textContent = line;
+        card.appendChild(p);
+      });
+
+      container.appendChild(card);
     });
 
-    container.appendChild(card);
-  });
+  } catch (error) {
+    console.error("ADMIN REQUEST ERROR:", error);
+    container.textContent = "Request error: " + error.message;
+  }
 }
+
 
 
 
