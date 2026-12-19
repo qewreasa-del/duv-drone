@@ -945,19 +945,43 @@ details.appendChild(row);
   
 const warning=document.createElement("div");  
 warning.className="screen-notice";  
-warning.textContent="These are advertised projections, not guaranteed returns. Verify the business, risks and payment arrangements independently before sending money.";  
+warning.textContent="remember after investingprofits reflectdailyat 5pm Ugandantime.";  
 details.appendChild(warning);  
   
-const button=document.createElement("button");  
-button.className="screen-button";  
-button.textContent="Continue";  
-button.onclick=function(){  
-showToast("Investment processing is not connected. No money has been deducted.");  
-};  
-details.appendChild(button);  
-  
-navigate("Invest");  
-}  
+const button = document.createElement("button");
+button.className = "screen-button";
+button.textContent = "Continue";
+
+button.onclick = async function () {
+  button.disabled = true;
+  button.textContent = "Processing...";
+
+  try {
+    const { data, error } = await duvClient.rpc(
+      "purchase_duv_package",
+      { p_package_id: packages[index].name }
+    );
+
+    if (error) throw error;
+
+    showToast("Purchase successful!");
+
+    await checkDuvSession();
+    loadTransactionHistory();
+    loadPurchases();
+
+  } catch (error) {
+    showToast(error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Continue";
+  }
+};
+
+details.appendChild(button);
+
+navigate("Invest");
+}
   
 /* ADD FUNDS */  
 
