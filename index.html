@@ -795,72 +795,72 @@ spinning=false;
 button.textContent="SPIN NOW";  
 updateSpinDisplay();  
 }  
-  /* PURCHASE HISTORY */  
-async function loadPurchases(){  
-const list=document.getElementById("purchasesList");  
-  
-try{  
-const response=await fetch("/api/purchases",{  
-credentials:"include"  
-});  
-  
-if(!response.ok)throw new Error("Purchases unavailable");  
-  
-const data=await response.json();  
-const purchases=data.purchases||[];  
-  
-list.innerHTML="";  
-  
-if(!purchases.length){  
-list.innerHTML=`  
-<div class="empty-state">  
-No purchases found yet.  
-</div>`;  
-return;  
-}  
-  
-purchases.forEach(p=>{  
-const item=document.createElement("div");  
-item.className="purchase-row";  
-  
-const heading=document.createElement("h4");  
-heading.textContent=p.packageName||"DUV Drone Package";  
-  
-const amount=document.createElement("div");  
-amount.className="purchase-info";  
-amount.innerHTML="<span>Amount:</span>";  
-const amountValue=document.createElement("strong");  
-amountValue.textContent=money(p.amount);  
-amount.appendChild(amountValue);  
-  
-const date=document.createElement("div");  
-date.className="purchase-info";  
-date.innerHTML="<span>Purchase Date:</span>";  
-const dateValue=document.createElement("strong");  
-dateValue.textContent=p.date||"Not available";  
-date.appendChild(dateValue);  
-  
-const status=document.createElement("div");  
-status.className="purchase-info";  
-status.innerHTML="<span>Status:</span>";  
-const badge=document.createElement("span");  
-badge.className="purchase-status";  
-badge.textContent=p.status||"Pending";  
-status.appendChild(badge);  
-  
-item.append(heading,amount,date,status);  
-list.appendChild(item);  
-});  
-  
-}catch(error){  
-list.innerHTML=`  
-<div class="empty-state">  
-Purchase records are not connected yet.  
-<br>  
-Your confirmed purchases will appear here after database integration.  
-</div>`;  
-}  
-}  
+  /* PURCHASE HISTORY */
+async function loadPurchases() {
+  const list = document.getElementById("purchasesList");
+  list.innerHTML = "Loading purchases...";
+
+  try {
+    const { data: { user }, error: authError } =
+      await duvClient.auth.getUser();
+
+    if (authError) throw authError;
+
+    if (!user) {
+      list.innerHTML = "Please log in to view purchases.";
+      return;
+    }
+
+    const { data, error } = await duvClient
+      .from("purchases")
+      .select("id, package_id, amount_ugx, status, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state">
+          No purchases found yet.
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = "";
+
+    data.forEach(p => {
+      const item = document.createElement("div");
+      item.className = "purchase-row";
+
+      const heading = document.createElement("h4");
+      heading.textContent = p.package_id || "DUV Drone Package";
+
+      const amount = document.createElement("div");
+      amount.className = "purchase-info";
+      amount.textContent =
+        "Amount: " + Number(p.amount_ugx).toLocaleString() + " UGX";
+
+      const date = document.createElement("div");
+      date.className = "purchase-info";
+      date.textContent =
+        "Purchase Date: " + new Date(p.created_at).toLocaleString();
+
+      const status = document.createElement("div");
+      status.className = "purchase-info";
+      status.textContent = "Status: " + (p.status || "Pending");
+
+      item.append(heading, amount, date, status);
+      list.appendChild(item);
+    });
+
+  } catch (error) {
+    list.innerHTML = `
+      <div class="empty-state">
+        Unable to load purchases: ${error.message}
+      </div>`;
+  }
+}
   
 /* TELEGRAM SUPPORT */  
 const TELEGRAM_LINK="";  
