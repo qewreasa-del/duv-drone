@@ -897,9 +897,15 @@ async function submitDeposit() {
     });
 
   if (error) {
-    console.error("Deposit request error:", error);
-    showToast(error.message);
-    return;
+  console.error("Deposit request error:", error);
+
+  showToast(
+    error.message + " | " +
+    (error.details || "") + " | " +
+    (error.hint || "")
+  );
+
+  return;
   }
 
   document.getElementById("depositAmount").value = "";
