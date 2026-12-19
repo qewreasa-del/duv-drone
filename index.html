@@ -424,20 +424,31 @@ No spin history yet.
   Loading transactions...
 </div> 
 </div>  
-</section>  <!-- PROFILE SCREEN -->  <section class="app-screen" id="screen-Profile">  
-<button class="back-button" onclick="navigate('Home')">← Back</button>  
-<h2 class="screen-heading">My Profile</h2>  <div class="screen-card">  
-<div class="profile-icon">♙</div>  
-<h3 style="text-align:center">Account Profile</h3>  
-<p>Account Name: Not connected</p>  
-<p>Phone Number: Not connected</p>  
-<p>Account Balance: 0 UGX</p>  
-<p>Account Status: Demo</p>  <div class="screen-notice">  
-Your real account information will appear here after secure login and backend integration.  
-</div>  <button class="screen-button" onclick="duvLogout()">LOG OUT</button>
-
-</div>  
 </section>  
+  
+<!-- PROFILE SCREEN -->
+<section class="app-screen" id="screen-Profile">
+  <button class="back-button" onclick="navigate('Home')">← Back</button>
+
+  <h2 class="screen-heading">My Profile</h2>
+
+  <div class="screen-card">
+    <div class="profile-icon">♙</div>
+    <h3 style="text-align:center">Account Profile</h3>
+
+    <p>Account Name: <strong id="profileUsername">Loading...</strong></p>
+    <p>Phone Number: <strong id="profilePhone">Loading...</strong></p>
+    <p>Account Balance: <strong id="profileBalance">Loading...</strong></p>
+    <p>Account Status: <strong id="profileStatus">Loading...</strong></p>
+
+    <div class="screen-notice" id="profileMessage">
+      Loading your account information...
+    </div>
+
+    <button class="screen-button" onclick="duvLogout()">LOG OUT</button>
+  </div>
+</section>
+
   <!-- PURCHASES SCREEN -->  
 <section class="app-screen" id="screen-Purchases">  
 <button class="back-button" onclick="navigate('Home')">← Back</button>  
@@ -1423,6 +1434,46 @@ window.duvLogout = async function() {
   document.getElementById("authContainer").style.display = "block";
   showLogin();
 };
+  
+async function loadProfile() {
+  const message = document.getElementById("profileMessage");
+
+  try {
+    const { data: userData, error: userError } =
+      await duvClient.auth.getUser();
+
+    if (userError || !userData.user) {
+      throw new Error("Please log in again.");
+    }
+
+    const { data, error } = await duvClient
+      .from("profiles")
+      .select("username, phone, balance_ugx, account_status")
+      .eq("id", userData.user.id)
+      .single();
+
+    if (error) throw error;
+
+    document.getElementById("profileUsername").textContent =
+      data.username || "Not provided";
+
+    document.getElementById("profilePhone").textContent =
+      data.phone || "Not provided";
+
+    document.getElementById("profileBalance").textContent =
+      Number(data.balance_ugx || 0).toLocaleString() + " UGX";
+
+    document.getElementById("profileStatus").textContent =
+      data.account_status || "Unknown";
+
+    message.textContent = "Your account information is connected.";
+
+  } catch (error) {
+    console.error("Profile loading error:", error);
+    message.textContent = "Could not load profile: " + error.message;
+  }
+}
+
   async function loadWalletBalance(userId) {
   console.log("LOGGED IN USER ID:", userId);
 
