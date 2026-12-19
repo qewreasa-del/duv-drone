@@ -1613,7 +1613,7 @@ async function loadAdminQueue(table, title, paymentField) {
     container.innerHTML = "";
 
     if (data.length === 0) {
-      container.textContent = "No pending requests.";
+      container.textContent = "No pending requests. Records found: " + data.length;
       return;
     }
 
