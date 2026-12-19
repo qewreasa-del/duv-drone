@@ -1298,6 +1298,7 @@ window.duvLogout = async function() {
     Number(data.balance_ugx || 0).toLocaleString() + " UGX";
   }
 
+
 async function checkDuvSession() {
   if (!duvClient) {
     authMessage("Supabase library did not load. Refresh and try again.", true);
@@ -1312,23 +1313,44 @@ async function checkDuvSession() {
   }
 
   if (data.session) {
-    enterDashboard();
-
     const userId = data.session.user.id;
-
-    await loadWalletBalance(userId);
 
     const { data: profile, error: profileError } = await duvClient
       .from("profiles")
-      .select("role")
+      .select("role, account_status")
       .eq("id", userId)
       .single();
+
+    if (profileError || !profile) {
+      await duvClient.auth.signOut();
+      document.getElementById("duvDashboard").style.display = "none";
+      document.getElementById("authContainer").style.display = "block";
+      authMessage("Could not verify your account. Please try again.", true);
+      return;
+    }
+
+    if (profile.account_status === "suspended") {
+      await duvClient.auth.signOut();
+
+      document.getElementById("duvDashboard").style.display = "none";
+      document.getElementById("authContainer").style.display = "block";
+
+      const adminButton = document.getElementById("adminButton");
+      if (adminButton) adminButton.style.display = "none";
+
+      authMessage("Your DUV account has been suspended. Contact support.", true);
+      return;
+    }
+
+    enterDashboard();
+
+    await loadWalletBalance(userId);
 
     const adminButton = document.getElementById("adminButton");
 
     if (adminButton) {
       adminButton.style.display =
-        !profileError && profile?.role === "admin" ? "flex" : "none";
+        profile.role === "admin" ? "flex" : "none";
     }
 
   } else {
@@ -1336,6 +1358,7 @@ async function checkDuvSession() {
     document.getElementById("authContainer").style.display = "block";
   }
 }
+
   
 async function openAdminDashboard() {
   const { data: sessionData } =
