@@ -1534,6 +1534,7 @@ async function loadAdminQueue(table, title, paymentField) {
 
   try {
     const { data, error } = await duvClient
+      alert("QUERY FINISHED: " + (error ? error.message : "SUCCESS"));
       .from(table)
       .select("id, user_id, amount_ugx, " + paymentField + ", status, created_at")
       .eq("status", "pending")
