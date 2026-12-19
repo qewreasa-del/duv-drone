@@ -1162,6 +1162,7 @@ function enterDashboard() {
   document.getElementById("duvDashboard").style.display = "block";
 }
 
+
 async function loginWithCredentials(username, password) {
   if (!duvClient) {
     throw new Error("Supabase library unavailable. Refresh the page.");
@@ -1176,12 +1177,45 @@ async function loginWithCredentials(username, password) {
 
   if (error) throw error;
 
-  enterDashboard();
-
   const { data: sessionData } = await duvClient.auth.getSession();
 
-  if (sessionData.session) {
-    await loadWalletBalance(sessionData.session.user.id);
+  if (!sessionData.session) {
+    throw new Error("Login session could not be verified.");
+  }
+
+  const userId = sessionData.session.user.id;
+
+  const { data: profile, error: profileError } = await duvClient
+    .from("profiles")
+    .select("role, account_status")
+    .eq("id", userId)
+    .single();
+
+  if (profileError || !profile) {
+    await duvClient.auth.signOut();
+    throw new Error("Could not verify your account status.");
+  }
+
+  if (profile.account_status === "suspended") {
+    await duvClient.auth.signOut();
+
+    document.getElementById("duvDashboard").style.display = "none";
+    document.getElementById("authContainer").style.display = "block";
+
+    const adminButton = document.getElementById("adminButton");
+    if (adminButton) adminButton.style.display = "none";
+
+    throw new Error("Your DUV account is suspended. Contact support.");
+  }
+
+  enterDashboard();
+
+  await loadWalletBalance(userId);
+
+  const adminButton = document.getElementById("adminButton");
+  if (adminButton) {
+    adminButton.style.display =
+      profile.role === "admin" ? "flex" : "none";
   }
 
   showToast("Welcome to DUV!");
