@@ -588,27 +588,34 @@ Telegram support link must be configured before this button can open your suppor
     </div>
 
     <!-- DEPOSIT PAGE 3 -->
-    <div class="step-page" id="depositStep3">
-      <div class="step-number">PAGE 3 OF 3</div>
-      <h3>Confirm Your Deposit</h3>
+<div class="step-page" id="depositStep3">
+  <div class="step-number">PAGE 3 OF 3</div>
+  <h3>Confirm Your Deposit</h3>
 
-      <label class="screen-label">Mobile Money Transaction Reference</label>
-      <input class="screen-input" type="text"
-        id="depositReference" placeholder="Enter transaction ID">
+  <label class="screen-label">Mobile Money Transaction Reference</label>
+  <input class="screen-input" type="text"
+    id="depositReference"
+    placeholder="Enter transaction ID">
 
-      <div class="screen-notice">
-        Submit your request for admin verification.
-        Your wallet is credited only after approval.
-      </div>
+  <label class="screen-label">Sender's Mobile Money Number</label>
+  <input class="screen-input" type="tel"
+    id="depositSenderPhone"
+    placeholder="Enter the number you sent money from">
 
-      <div class="step-actions">
-        <button class="step-back"
-          onclick="nextDepositStep(2)">← BACK</button>
-        <button class="screen-button"
-          onclick="submitDeposit()">SUBMIT DEPOSIT</button>
-      </div>
-    </div>
+  <div class="screen-notice">
+    Enter the phone number you used to send the money.
+    Submit your request for admin verification.
+    Your wallet is credited only after approval.
   </div>
+
+  <div class="step-actions">
+    <button class="step-back"
+      onclick="nextDepositStep(2)">← BACK</button>
+    <button class="screen-button"
+      onclick="submitDeposit()">SUBMIT DEPOSIT</button>
+  </div>
+</div>
+</div>
 </section>
 
 <!-- THREE-PAGE WITHDRAWAL SCREEN -->
