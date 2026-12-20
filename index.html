@@ -537,21 +537,39 @@ Your confirmed drone purchases will appear here.
 </div>  
 </div>  
 </div>  
-</section>  <!-- SERVICES SCREEN -->  <section class="app-screen" id="screen-Services">  
-<button class="back-button" onclick="navigate('Home')">← Back</button>  
-<h2 class="screen-heading">Customer Services</h2>  <div class="screen-card">  
-<h3>Telegram Support</h3>  
-<div class="telegram-icon">✈️</div>  
-<p style="text-align:center">  
-Need help with your DUV account?  
-Contact our support team through Telegram.  
-</p>  <button class="screen-button" onclick="openTelegram()">  
-Join Telegram Support  
-</button>  <div class="screen-notice">  
-Telegram support link must be configured before this button can open your support group.  
-</div>  
-</div>  
 </section>  
+<!-- SERVICES SCREEN -->
+<section class="app-screen" id="screen-Services">
+  <button class="back-button" onclick="navigate('Home')">← Back</button>
+
+  <h2 class="screen-heading">Customer Services</h2>
+
+  <div class="screen-card">
+    <h3>WhatsApp Support</h3>
+
+    <div class="telegram-icon">💬</div>
+
+    <p style="text-align:center">
+      Need help with your DUV account?
+      Join our WhatsApp group or contact our support team directly.
+    </p>
+
+    <button class="screen-button"
+      onclick="window.open('https://chat.whatsapp.com/ICia0pm01N2Hom5u0LhMYz?s=cl&p=a&iam=2','_blank')">
+      💬 Join WhatsApp Group
+    </button>
+
+    <button class="screen-button"
+      onclick="window.open('https://wa.me/256707728435?text='+encodeURIComponent('Hello Support, my username is [YOUR DUV USERNAME]. I need your help.'),'_blank')">
+      📞 Contact Customer Service
+    </button>
+
+    <div class="screen-notice">
+      When contacting support, replace [YOUR DUV USERNAME] with your DUV username before sending.
+    </div>
+  </div>
+</section>
+
   
 <!-- THREE-PAGE DEPOSIT SCREEN -->
 <section class="app-screen" id="screen-deposit">
