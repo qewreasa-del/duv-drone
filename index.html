@@ -594,28 +594,76 @@ Your confirmed drone purchases will appear here.
     </div>
 
     <!-- DEPOSIT PAGE 2 -->
-    <div class="step-page" id="depositStep2">
-      <div class="step-number">PAGE 2 OF 3</div>
-      <h3>Payment Instructions</h3>
+<div class="step-page" id="depositStep2">
 
-      <div class="step-summary">
-        <strong>Deposit amount</strong>
-        <p id="depositAmountPreview">0 UGX</p>
-        <p>Use the official DUV payment instructions supplied by the administrator.</p>
-      </div>
+  <div class="step-number">PAGE 2 OF 3</div>
+  <h3 style="text-align:center;color:#1769aa;margin-bottom:15px;">
+    💳 Payment Instructions
+  </h3>
 
-      <div class="screen-notice">
-        Make your payment first. Keep the mobile money transaction message
-        so you can enter its reference on the next page.
-      </div>
+  <div class="step-summary">
+    <strong>Deposit amount</strong>
+    <p id="depositAmountPreview">0 UGX</p>
+    <p>Choose one of the official DUV payment numbers below.</p>
+  </div>
 
-      <div class="step-actions">
-        <button class="step-back"
-          onclick="nextDepositStep(1)">← BACK</button>
-        <button class="screen-button"
-          onclick="nextDepositStep(3)">I HAVE PAID →</button>
-      </div>
-    </div>
+  <!-- AIRTEL PAYMENT -->
+  <div style="background:#fff0f0;border:2px solid #e52335;
+  border-radius:14px;padding:16px;margin:15px 0;">
+
+    <h3 style="color:#d71930;">🔴 AIRTEL MONEY</h3>
+
+    <p style="margin-top:10px;color:#555;">Payment Number</p>
+
+    <div style="font-size:23px;font-weight:bold;
+    color:#222;margin:8px 0;">0747923526</div>
+
+    <p style="color:#555;">Registered Name:</p>
+    <strong>Derrick Kukundakwe</strong>
+
+    <button class="screen-button"
+      style="margin-top:12px;background:#d71930;"
+      onclick="navigator.clipboard.writeText('0747923526').then(()=>alert('Airtel number copied'))">
+      📋 COPY AIRTEL NUMBER
+    </button>
+  </div>
+
+  <!-- MTN PAYMENT -->
+  <div style="background:#fff8df;border:2px solid #ffcc00;
+  border-radius:14px;padding:16px;margin:15px 0;">
+
+    <h3 style="color:#8a6500;">🟡 MTN MOBILE MONEY</h3>
+
+    <p style="margin-top:10px;color:#555;">Payment Number</p>
+
+    <div style="font-size:23px;font-weight:bold;
+    color:#222;margin:8px 0;">0767104196</div>
+
+    <p style="color:#555;">Registered Name:</p>
+    <strong>Denis Twijukye</strong>
+
+    <button class="screen-button"
+      style="margin-top:12px;background:#e5b800;color:#222;"
+      onclick="navigator.clipboard.writeText('0767104196').then(()=>alert('MTN number copied'))">
+      📋 COPY MTN NUMBER
+    </button>
+  </div>
+
+  <div class="screen-notice">
+    ⚠️ Make your payment first. Keep your mobile money
+    transaction message. You will enter its reference
+    on the next page.
+  </div>
+
+  <div class="step-actions">
+    <button class="step-back"
+      onclick="nextDepositStep(1)">← BACK</button>
+
+    <button class="screen-button"
+      onclick="nextDepositStep(3)">I HAVE PAID →</button>
+  </div>
+
+</div>
 
     <!-- DEPOSIT PAGE 3 -->
 <div class="step-page" id="depositStep3">
