@@ -415,7 +415,17 @@ margin:10px 0;
 <span>Team</span>  
 </button>  
 </div>  
-</header>  <!-- HOME DASHBOARD -->  <div id="homeContent">  
+</header> 
+  <!-- DUV WELCOME FLYER -->
+<section id="duvFlyer" style="display:none; padding:15px;">
+  <h2>WELCOME TO DUV</h2>
+  <p>DRONE UTILITY VENTURES</p>
+
+  <!-- Your V1–V6 flyer and earnings table goes here -->
+
+  <button onclick="enterDashboard()">Continue to Dashboard</button>
+</section>
+  <!-- HOME DASHBOARD -->  <div id="homeContent">  
 <div class="marquee-bar">  
 <div class="marquee-text">  
 Welcome to DUV Drone Utility Ventures. Explore our AI drone technology packages.  
@@ -1644,6 +1654,11 @@ function enterDashboard() {
   document.getElementById("authContainer").style.display = "none";
   document.getElementById("duvDashboard").style.display = "block";
 }
+  function showDuvFlyer() {
+  document.getElementById("authContainer").style.display = "none";
+  document.getElementById("duvDashboard").style.display = "none";
+  document.getElementById("duvFlyer").style.display = "block";
+  }
 
 
 async function loginWithCredentials(username, password) {
@@ -1691,7 +1706,7 @@ async function loginWithCredentials(username, password) {
     throw new Error("Your DUV account is suspended. Contact support.");
   }
 
-  enterDashboard();
+  showDuvFlyer();
 
   await loadWalletBalance(userId);
 
